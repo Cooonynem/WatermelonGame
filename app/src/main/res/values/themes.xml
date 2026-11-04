@@ -1,9 +1,6 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.WatermelonGame" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <!-- 외부 라이브러리 없이 플랫폼 기본 테마를 쓴다. 게임 화면이 뜨기 전에 흰 화면이 번쩍이지 않게 배경을 검게 한다. -->
+    <style name="Theme.WatermelonGame" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
     </style>
-
-    <style name="Theme.WatermelonGame" parent="Base.Theme.WatermelonGame" />
 </resources>

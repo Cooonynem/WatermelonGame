@@ -1,19 +1,19 @@
 # 진행 상황
 
-**현재 단계: 0 (사용자 작업 대기)**
+**현재 단계: 1 (뼈대)**
 
 항목을 끝내면 `[x]`로 체크하고 현재 단계를 갱신한다. "사용자 확인" 항목은 기기에서 사용자가 확인한 뒤 체크한다.
 
 ## 0. 프로젝트 생성 (사용자)
 
-- [ ] Android Studio → New Project → **Empty Views Activity**, Name: `WatermelonGame`(영문, 폴더 경로에 한글이 들어가지 않게), Package name: `com.sejin.watermelon`, Language: Java, Minimum SDK: API 24
+- [x] Android Studio → New Project → **Empty Views Activity**, Name: `WatermelonGame`(영문, 폴더 경로에 한글이 들어가지 않게), Package name: `com.sejin.watermelon`, Language: Java, Minimum SDK: API 24
   - 화면에 보이는 앱 이름 "수박 게임"은 1단계에서 Claude Code가 `strings.xml`의 `app_name`으로 설정한다.
-- [ ] 이 문서들을 프로젝트 루트에 복사, `git init`
-- [ ] S24 Ultra에서 USB 디버깅 켜기
+- [x] 이 문서들을 프로젝트 루트에 복사, `git init`
+- [x] S24 Ultra에서 USB 디버깅 켜기
 
 ## 1. 뼈대
 
-- [ ] 앱 이름 "수박 게임", 실행하면 바로 게임 화면, 세로 고정, 전체 화면, 화면 꺼짐 방지
+- [x] 앱 이름 "수박 게임", 실행하면 바로 게임 화면, 세로 고정, 전체 화면, 화면 꺼짐 방지
 - [ ] 게임 루프 스레드 (고정 시간 간격, 생명주기에 맞춘 정지·재개)
 - [ ] 논리 좌표 스케일링, 용기·제한선 그리기
 - [ ] 사용자 확인: 두 기기에서 비율이 유지되는지, 홈 화면에 다녀와도 앱이 죽지 않는지
@@ -65,3 +65,9 @@
 ## 구현 노트
 
 구현하면서 생긴 설계 결정과 구현 방법을 기록한다. 시연에서 사용자가 이 내용으로 설명한다.
+
+### 화면과 창 설정
+
+- `MainActivity`는 창 설정(세로 고정, 전체 화면, 화면 꺼짐 방지)만 맡고, 게임은 `GameView`에 맡긴다.
+- 프로젝트 템플릿의 AppCompat, Material, ConstraintLayout을 제거하고 플랫폼 `Activity`와 기본 테마를 쓴다. 외부 라이브러리를 JBox2D만 쓰기로 했기 때문이다.
+- 매니페스트에 `appCategory="game"`을 넣었다. Android 16 이상의 대화면 기기는 앱의 세로 고정을 무시하는데, 게임은 예외이기 때문이다.
