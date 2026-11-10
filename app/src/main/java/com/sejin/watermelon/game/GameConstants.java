@@ -69,6 +69,8 @@ public final class GameConstants {
     public static final float CHERRY_RADIUS = 34f;
     /** 한 단계 올라갈 때마다 체리 반지름의 몇 배씩 커지는지. */
     public static final float RADIUS_GROWTH_PER_LEVEL = 0.45f;
+    /** 다음 과일로 나올 수 있는 가장 높은 단계 (1~5단계 중 무작위). */
+    public static final int MAX_SPAWN_LEVEL = 5;
 
     /** 단계(1~11)별 반지름. 체리 기준 1.0 + 0.45 × (단계 − 1)배. */
     public static float fruitRadius(int level) {
@@ -83,4 +85,21 @@ public final class GameConstants {
     public static final int COLOR_CONTAINER_INSIDE = 0xFFFFE7B3;
     public static final int COLOR_CONTAINER_WALL = 0xFF8D6E4A;
     public static final int COLOR_LIMIT_LINE = 0xFFE5533D;
+
+    /** 이미지가 없을 때 과일을 그리는 색. 1단계(체리)부터 11단계(수박)까지. */
+    public static final int[] FRUIT_COLORS = {
+            0xFFD7263D, // 체리
+            0xFFFF5A6E, // 딸기
+            0xFF8E44AD, // 포도
+            0xFFFF9F1C, // 귤
+            0xFFE86A17, // 감
+            0xFFE63946, // 사과
+            0xFFE9D66B, // 배
+            0xFFFFB5A7, // 복숭아
+            0xFFF4C430, // 파인애플
+            0xFF9ACD32, // 멜론
+            0xFF2E8B57, // 수박
+    };
+    /** 회전을 확인하는 방향 표시선의 색. */
+    public static final int COLOR_FRUIT_MARK = 0xCCFFFFFF;
 }

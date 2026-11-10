@@ -3,10 +3,16 @@ package com.sejin.watermelon.view;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 
+import com.sejin.watermelon.game.Game;
 import com.sejin.watermelon.game.Viewport;
+
+import java.util.Queue;
+import java.util.Random;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * 게임을 그리는 화면. 게임 루프 스레드의 시작과 정지를 관리한다.
@@ -20,6 +26,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private GameThread thread;
 
     private final GameRenderer renderer = new GameRenderer();
+
+    /** 게임 상태. 게임 스레드에서만 읽고 쓴다 (스레드를 시작하기 전에 만들어 둔다). */
+    private final Game game = new Game(new Random());
+
+    /** UI 스레드가 넣고 게임 스레드가 꺼내는 터치 위치 (논리 좌표 x, y). */
+    private final Queue<float[]> pendingTaps = new ConcurrentLinkedQueue<>();
 
     /** UI 스레드에서 바꾸고 게임 스레드에서 읽는다. */
     private volatile Viewport viewport;
@@ -70,8 +82,37 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    /** 고정 스텝 1번. 게임 스레드에서 불린다. 2단계에서 물리를 넣는다. */
+    /**
+     * 테스트용: 화면을 누른 위치에 과일을 만든다. 3단계에서 드래그·투하 조작으로 바꾼다.
+     * 터치는 UI 스레드에서 들어오므로 큐에 넣어 두고, 게임 스레드의 step()에서 꺼내 처리한다.
+     */
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        Viewport current = viewport;
+        if (current == null) {
+            return true;
+        }
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            pendingTaps.add(new float[]{
+                    current.toLogicalX(event.getX()), current.toLogicalY(event.getY())});
+        } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+            performClick();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
+    }
+
+    /** 고정 스텝 1번. 게임 스레드에서 불린다. */
     void step() {
+        float[] tap;
+        while ((tap = pendingTaps.poll()) != null) {
+            game.spawnRandomFruitAt(tap[0], tap[1]);
+        }
+        game.step();
     }
 
     /** 한 프레임을 그린다. 게임 스레드에서 불린다. */
@@ -82,6 +123,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             canvas.drawColor(Color.BLACK);
             return;
         }
-        renderer.draw(canvas, current);
+        renderer.draw(canvas, current, game);
     }
 }
