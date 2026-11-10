@@ -1,9 +1,11 @@
 [versions]
 agp = "9.3.3"
 junit = "4.13.2"
+jbox2d = "2.2.1.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+jbox2d = { group = "org.jbox2d", name = "jbox2d-library", version.ref = "jbox2d" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

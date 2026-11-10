@@ -31,6 +31,50 @@ public final class GameConstants {
     public static final float LIMIT_LINE_Y = 380f;
     public static final float LIMIT_LINE_THICKNESS = 4f;
 
+    /** 투하 전 과일을 들고 있는 높이 (과일 중심). */
+    public static final float HOLD_Y = 240f;
+
+    // ===== 물리 =====
+
+    /** 논리 좌표 몇 칸이 물리 엔진의 1m인지. 엔진은 0.1~10m 크기의 물체에서 가장 안정적이다. */
+    public static final float PIXELS_PER_METER = 100f;
+
+    /** 들고 있는 높이에서 바닥까지 떨어지는 데 걸리는 시간(초). 이 값으로 중력을 정한다. */
+    public static final float FALL_TIME_SECONDS = 1.0f;
+
+    /** 중력 가속도 (논리 좌표/초², 아래 방향). 거리 = ½·g·t² 를 g에 대해 푼 값. */
+    public static final float GRAVITY =
+            2f * (CONTAINER_BOTTOM - HOLD_Y) / (FALL_TIME_SECONDS * FALL_TIME_SECONDS);
+
+    /** 엔진의 계산 반복 횟수 (엔진 권장 기본값). 떨림·겹침이 보이면 늘린다. */
+    public static final int VELOCITY_ITERATIONS = 8;
+    public static final int POSITION_ITERATIONS = 3;
+
+    /** 물리용 벽·바닥 상자의 두께. 그리는 벽보다 두껍게 해서 빠른 과일도 뚫지 못하게 한다. */
+    public static final float PHYSICS_WALL_THICKNESS = 200f;
+
+    /** 모든 과일이 같은 밀도. 그래서 큰 과일이 더 무겁다. */
+    public static final float FRUIT_DENSITY = 1.0f;
+    /** 마찰 (0 = 얼음, 1 = 고무). 벽·바닥과 과일 모두 이 값을 쓴다. */
+    public static final float FRICTION = 0.5f;
+    /** 튀는 정도 (0 = 안 튐, 1 = 그대로 튐). */
+    public static final float FRUIT_RESTITUTION = 0.1f;
+    /** 회전 감쇠. 클수록 구르다 빨리 멈춘다. */
+    public static final float FRUIT_ANGULAR_DAMPING = 1.0f;
+
+    // ===== 과일 =====
+
+    public static final int FRUIT_LEVEL_COUNT = 11;
+    /** 1단계(체리)의 반지름. */
+    public static final float CHERRY_RADIUS = 34f;
+    /** 한 단계 올라갈 때마다 체리 반지름의 몇 배씩 커지는지. */
+    public static final float RADIUS_GROWTH_PER_LEVEL = 0.45f;
+
+    /** 단계(1~11)별 반지름. 체리 기준 1.0 + 0.45 × (단계 − 1)배. */
+    public static float fruitRadius(int level) {
+        return CHERRY_RADIUS * (1f + RADIUS_GROWTH_PER_LEVEL * (level - 1));
+    }
+
     // ===== 색 (0xAARRGGBB) =====
 
     /** 9:16 영역 바깥의 남는 여백. */

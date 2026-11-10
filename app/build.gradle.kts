@@ -30,5 +30,6 @@ android {
 }
 
 dependencies {
+    implementation(libs.jbox2d)
     testImplementation(libs.junit)
 }
