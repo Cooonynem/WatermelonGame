@@ -20,13 +20,68 @@ public final class Game {
     private final List<Fruit> readOnlyFruits = Collections.unmodifiableList(fruits);
     private final Random random;
 
+    /** 들고 있는 과일의 단계. 투하 직후 쿨다운 동안은 0(들고 있지 않음). 물리 계산에는 넣지 않는다. */
+    private int heldLevel;
+    /** 들고 있는 과일의 가로 위치 (과일 중심). */
+    private float holdX = (CONTAINER_LEFT + CONTAINER_RIGHT) / 2f;
+    /** 미리 보여주는 다음 과일의 단계. */
+    private int nextLevel;
+    /** 다음 투하까지 남은 스텝 수. */
+    private int cooldownSteps;
+
+    private int score;
+    private int bestScore;
+
     public Game(Random random) {
         this.random = random;
+        heldLevel = randomSpawnLevel();
+        nextLevel = randomSpawnLevel();
     }
 
     /** 고정 스텝 1번. */
     public void step() {
+        if (cooldownSteps > 0) {
+            cooldownSteps--;
+            if (cooldownSteps == 0) {
+                takeNextFruit();
+            }
+        }
         physics.step();
+    }
+
+    /** 들고 있는 과일을 가로 위치 x로 옮긴다. 과일이 벽을 뚫지 않게 범위를 제한한다. */
+    public void moveHeld(float x) {
+        holdX = x;
+        clampHoldX();
+    }
+
+    /** 들고 있는 과일을 떨어뜨린다. 쿨다운 중이면 무시한다. */
+    public void drop() {
+        if (heldLevel == 0) {
+            return;
+        }
+        spawnFruit(heldLevel, holdX, HOLD_Y);
+        heldLevel = 0;
+        cooldownSteps = Math.round(DROP_COOLDOWN_SECONDS / STEP_SECONDS);
+    }
+
+    /** 쿨다운이 끝나면 다음 과일을 손에 들고, 새 다음 과일을 뽑는다. */
+    private void takeNextFruit() {
+        heldLevel = nextLevel;
+        nextLevel = randomSpawnLevel();
+        clampHoldX(); // 더 큰 과일로 바뀌면 벽에 걸칠 수 있으므로 다시 제한한다
+    }
+
+    private void clampHoldX() {
+        if (heldLevel == 0) {
+            return;
+        }
+        float r = fruitRadius(heldLevel);
+        holdX = clamp(holdX, CONTAINER_LEFT + r, CONTAINER_RIGHT - r);
+    }
+
+    private int randomSpawnLevel() {
+        return 1 + random.nextInt(MAX_SPAWN_LEVEL);
     }
 
     /** 단계 level인 과일을 (x, y)에 만든다. 용기 벽과 바닥에 겹치지 않게 위치를 조정한다. */
@@ -39,27 +94,33 @@ public final class Game {
         return fruit;
     }
 
-    /** 테스트용: 터치한 위치에 1~5단계 중 무작위 과일을 만든다. 3단계에서 투하 조작으로 바꾼다. */
-    public void spawnRandomFruitAt(float x, float y) {
-        int level = 1 + random.nextInt(MAX_SPAWN_LEVEL);
-        spawnFruit(level, x, y);
-    }
-
-    /** 2단계 테스트용: 물리 값을 바꾼다. fallTime은 들고 있는 높이에서 바닥까지 걸리는 시간(초). */
-    public void setPhysicsTuning(float friction, float restitution, float angularDamping, float fallTime) {
-        physics.setTuning(friction, restitution, angularDamping, gravityForFallTime(fallTime));
-    }
-
-    /** 2단계 테스트용: 과일을 모두 지운다. */
-    public void clearFruits() {
-        for (Fruit fruit : fruits) {
-            physics.destroyFruit(fruit.body);
-        }
-        fruits.clear();
-    }
-
     public List<Fruit> fruits() {
         return readOnlyFruits;
+    }
+
+    /** 들고 있는 과일이 있으면 true. 투하 직후 쿨다운 동안은 false. */
+    public boolean hasHeldFruit() {
+        return heldLevel != 0;
+    }
+
+    public int heldLevel() {
+        return heldLevel;
+    }
+
+    public float holdX() {
+        return holdX;
+    }
+
+    public int nextLevel() {
+        return nextLevel;
+    }
+
+    public int score() {
+        return score;
+    }
+
+    public int bestScore() {
+        return bestScore;
     }
 
     private static float clamp(float value, float min, float max) {

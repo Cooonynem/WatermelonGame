@@ -8,10 +8,8 @@ import org.jbox2d.common.Vec2;
 import org.jbox2d.dynamics.Body;
 import org.jbox2d.dynamics.BodyDef;
 import org.jbox2d.dynamics.BodyType;
-import org.jbox2d.dynamics.Fixture;
 import org.jbox2d.dynamics.FixtureDef;
 import org.jbox2d.dynamics.World;
-import org.jbox2d.dynamics.contacts.Contact;
 
 /**
  * JBox2D 물리 세계. JBox2D를 직접 다루는 코드는 이 패키지에만 둔다.
@@ -20,14 +18,7 @@ import org.jbox2d.dynamics.contacts.Contact;
  */
 public final class PhysicsWorld {
 
-    private static final float STEP_SECONDS = STEP_NANOS / 1_000_000_000f;
-
     private final World world;
-
-    // 지금 쓰는 물리 값. 2단계 테스트용 조정 패널이 setTuning()으로 바꾼다.
-    private float friction = FRICTION;
-    private float restitution = FRUIT_RESTITUTION;
-    private float angularDamping = FRUIT_ANGULAR_DAMPING;
 
     public PhysicsWorld() {
         world = new World(new Vec2(0f, toMeters(GRAVITY)));
@@ -60,7 +51,7 @@ public final class PhysicsWorld {
         shape.setAsBox(toMeters((right - left) / 2f), toMeters((bottom - top) / 2f));
         FixtureDef fixture = new FixtureDef();
         fixture.shape = shape;
-        fixture.friction = friction;
+        fixture.friction = FRICTION;
         body.createFixture(fixture);
     }
 
@@ -69,7 +60,7 @@ public final class PhysicsWorld {
         BodyDef def = new BodyDef();
         def.type = BodyType.DYNAMIC;
         def.position.set(toMeters(x), toMeters(y));
-        def.angularDamping = angularDamping;
+        def.angularDamping = FRUIT_ANGULAR_DAMPING;
         Body body = world.createBody(def);
 
         CircleShape shape = new CircleShape();
@@ -77,8 +68,8 @@ public final class PhysicsWorld {
         FixtureDef fixture = new FixtureDef();
         fixture.shape = shape;
         fixture.density = FRUIT_DENSITY;
-        fixture.friction = friction;
-        fixture.restitution = restitution;
+        fixture.friction = FRICTION;
+        fixture.restitution = FRUIT_RESTITUTION;
         body.createFixture(fixture);
 
         return new FruitBody(body, radius);
@@ -86,35 +77,6 @@ public final class PhysicsWorld {
 
     public void destroyFruit(FruitBody fruit) {
         world.destroyBody(fruit.engineBody());
-    }
-
-    /**
-     * 2단계 테스트용: 물리 값을 실행 중에 바꾼다. 이미 있는 과일과 벽에도 바로 적용한다.
-     * gravity는 논리 좌표/초² 단위다.
-     */
-    public void setTuning(float friction, float restitution, float angularDamping, float gravity) {
-        this.friction = friction;
-        this.restitution = restitution;
-        this.angularDamping = angularDamping;
-        world.setGravity(new Vec2(0f, toMeters(gravity)));
-
-        for (Body body = world.getBodyList(); body != null; body = body.getNext()) {
-            if (body.getType() == BodyType.DYNAMIC) {
-                body.setAngularDamping(angularDamping);
-                body.setAwake(true); // 멈춰 있던 과일도 새 값으로 다시 움직이게 깨운다
-            }
-            for (Fixture fixture = body.getFixtureList(); fixture != null; fixture = fixture.getNext()) {
-                fixture.setFriction(friction);
-                if (body.getType() == BodyType.DYNAMIC) {
-                    fixture.setRestitution(restitution);
-                }
-            }
-        }
-        // 이미 닿아 있는 접촉은 닿는 순간의 값을 기억하므로 다시 계산시킨다.
-        for (Contact contact = world.getContactList(); contact != null; contact = contact.getNext()) {
-            contact.resetFriction();
-            contact.resetRestitution();
-        }
     }
 
     /** 고정 스텝 1번만큼 물리를 진행한다. */

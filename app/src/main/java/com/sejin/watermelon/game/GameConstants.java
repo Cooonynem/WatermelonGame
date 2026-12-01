@@ -10,6 +10,10 @@ public final class GameConstants {
 
     /** 물리·게임 로직 1스텝의 길이 (초당 60스텝). */
     public static final long STEP_NANOS = 1_000_000_000L / 60;
+    public static final float STEP_SECONDS = STEP_NANOS / 1_000_000_000f;
+
+    /** 과일을 떨어뜨린 뒤 다음 과일을 들 때까지의 시간. */
+    public static final float DROP_COOLDOWN_SECONDS = 0.5f;
 
     /** 한 프레임에서 따라잡는 시간의 상한. 렉이 걸려도 스텝이 한꺼번에 몰리지 않게 한다. */
     public static final long MAX_FRAME_NANOS = 250_000_000L;
@@ -33,6 +37,27 @@ public final class GameConstants {
 
     /** 투하 전 과일을 들고 있는 높이 (과일 중심). */
     public static final float HOLD_Y = 240f;
+
+    // ===== HUD (용기 위 공간. 들고 있는 5단계 과일의 윗부분(y≈145)보다 위에 둔다) =====
+
+    /** 왼쪽 위: 최고점수(작게)와 그 아래 현재 점수(크게). 값은 글자 기준선의 위치. */
+    public static final float HUD_LEFT = 40f;
+    public static final float HUD_BEST_Y = 52f;
+    public static final float HUD_BEST_TEXT_SIZE = 32f;
+    public static final float HUD_SCORE_Y = 122f;
+    public static final float HUD_SCORE_TEXT_SIZE = 64f;
+
+    /** 오른쪽 위: 다음 과일. 실제 크기의 NEXT_FRUIT_SCALE배로 줄여 그린다. */
+    public static final float NEXT_FRUIT_X = 800f;
+    public static final float NEXT_FRUIT_Y = 80f;
+    public static final float NEXT_FRUIT_SCALE = 0.6f;
+    public static final float HUD_NEXT_LABEL_X = 730f;
+    public static final float HUD_NEXT_LABEL_TEXT_SIZE = 32f;
+
+    /** 낙하 가이드선 (세로 점선). */
+    public static final float GUIDE_LINE_WIDTH = 4f;
+    public static final float GUIDE_DASH_LENGTH = 16f;
+    public static final float GUIDE_GAP_LENGTH = 12f;
 
     // ===== 물리 =====
 
@@ -89,6 +114,8 @@ public final class GameConstants {
     public static final int COLOR_CONTAINER_INSIDE = 0xFFFFE7B3;
     public static final int COLOR_CONTAINER_WALL = 0xFF8D6E4A;
     public static final int COLOR_LIMIT_LINE = 0xFFE5533D;
+    public static final int COLOR_HUD_TEXT = 0xFF5A3E2B;
+    public static final int COLOR_GUIDE_LINE = 0x995A3E2B;
 
     /** 이미지가 없을 때 과일을 그리는 색. 1단계(체리)부터 11단계(수박)까지. */
     public static final int[] FRUIT_COLORS = {

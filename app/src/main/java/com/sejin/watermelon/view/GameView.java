@@ -27,14 +27,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     private final GameRenderer renderer = new GameRenderer();
 
-    /** 2단계 테스트용 물리 값 조정 패널. 게임 스레드에서만 쓴다. */
-    private final DebugTuningPanel tuningPanel = new DebugTuningPanel();
-
     /** 게임 상태. 게임 스레드에서만 읽고 쓴다 (스레드를 시작하기 전에 만들어 둔다). */
     private final Game game = new Game(new Random());
 
-    /** UI 스레드가 넣고 게임 스레드가 꺼내는 터치 위치 (논리 좌표 x, y). */
-    private final Queue<float[]> pendingTaps = new ConcurrentLinkedQueue<>();
+    /** 터치 입력 하나. drop이 true면 손을 뗀 것(투하), false면 누르거나 움직인 것. x는 논리 좌표. */
+    private static final class TouchInput {
+        final boolean drop;
+        final float x;
+
+        TouchInput(boolean drop, float x) {
+            this.drop = drop;
+            this.x = x;
+        }
+    }
+
+    /** UI 스레드가 넣고 게임 스레드가 꺼내는 터치 입력. */
+    private final Queue<TouchInput> pendingInputs = new ConcurrentLinkedQueue<>();
 
     /** UI 스레드에서 바꾸고 게임 스레드에서 읽는다. */
     private volatile Viewport viewport;
@@ -86,7 +94,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     /**
-     * 테스트용: 화면을 누른 위치에 과일을 만든다. 3단계에서 드래그·투하 조작으로 바꾼다.
+     * 누르거나 드래그하면 들고 있는 과일이 손가락의 가로 위치를 따라가고, 손을 떼면 떨어진다.
      * 터치는 UI 스레드에서 들어오므로 큐에 넣어 두고, 게임 스레드의 step()에서 꺼내 처리한다.
      */
     @Override
@@ -95,11 +103,18 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (current == null) {
             return true;
         }
-        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            pendingTaps.add(new float[]{
-                    current.toLogicalX(event.getX()), current.toLogicalY(event.getY())});
-        } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-            performClick();
+        float x = current.toLogicalX(event.getX());
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_MOVE:
+                pendingInputs.add(new TouchInput(false, x));
+                break;
+            case MotionEvent.ACTION_UP:
+                pendingInputs.add(new TouchInput(true, x));
+                performClick();
+                break;
+            default:
+                break;
         }
         return true;
     }
@@ -111,12 +126,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     /** 고정 스텝 1번. 게임 스레드에서 불린다. */
     void step() {
-        float[] tap;
-        while ((tap = pendingTaps.poll()) != null) {
-            if (tap[1] < DebugTuningPanel.BOTTOM) {
-                tuningPanel.handleTap(tap[0], game);
-            } else {
-                game.spawnRandomFruitAt(tap[0], tap[1]);
+        TouchInput input;
+        while ((input = pendingInputs.poll()) != null) {
+            game.moveHeld(input.x);
+            if (input.drop) {
+                game.drop();
             }
         }
         game.step();
@@ -130,6 +144,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             canvas.drawColor(Color.BLACK);
             return;
         }
-        renderer.draw(canvas, current, game, tuningPanel);
+        renderer.draw(canvas, current, game);
     }
 }
