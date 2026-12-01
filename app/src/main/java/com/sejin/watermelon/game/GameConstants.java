@@ -43,8 +43,12 @@ public final class GameConstants {
     public static final float FALL_TIME_SECONDS = 1.0f;
 
     /** 중력 가속도 (논리 좌표/초², 아래 방향). 거리 = ½·g·t² 를 g에 대해 푼 값. */
-    public static final float GRAVITY =
-            2f * (CONTAINER_BOTTOM - HOLD_Y) / (FALL_TIME_SECONDS * FALL_TIME_SECONDS);
+    public static final float GRAVITY = gravityForFallTime(FALL_TIME_SECONDS);
+
+    /** 들고 있는 높이에서 바닥까지 fallTime초가 걸리는 중력. */
+    public static float gravityForFallTime(float fallTime) {
+        return 2f * (CONTAINER_BOTTOM - HOLD_Y) / (fallTime * fallTime);
+    }
 
     /** 엔진의 계산 반복 횟수 (엔진 권장 기본값). 떨림·겹침이 보이면 늘린다. */
     public static final int VELOCITY_ITERATIONS = 8;

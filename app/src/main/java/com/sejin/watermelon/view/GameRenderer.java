@@ -21,7 +21,7 @@ final class GameRenderer {
         paint.setStrokeCap(Paint.Cap.ROUND);
     }
 
-    void draw(Canvas canvas, Viewport viewport, Game game) {
+    void draw(Canvas canvas, Viewport viewport, Game game, DebugTuningPanel tuningPanel) {
         canvas.drawColor(COLOR_OUTSIDE);
 
         canvas.save();
@@ -34,6 +34,7 @@ final class GameRenderer {
             drawFruit(canvas, fruit);
         }
         drawLimitLine(canvas);
+        tuningPanel.draw(canvas);
 
         canvas.restore();
     }

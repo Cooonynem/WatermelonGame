@@ -45,6 +45,19 @@ public final class Game {
         spawnFruit(level, x, y);
     }
 
+    /** 2단계 테스트용: 물리 값을 바꾼다. fallTime은 들고 있는 높이에서 바닥까지 걸리는 시간(초). */
+    public void setPhysicsTuning(float friction, float restitution, float angularDamping, float fallTime) {
+        physics.setTuning(friction, restitution, angularDamping, gravityForFallTime(fallTime));
+    }
+
+    /** 2단계 테스트용: 과일을 모두 지운다. */
+    public void clearFruits() {
+        for (Fruit fruit : fruits) {
+            physics.destroyFruit(fruit.body);
+        }
+        fruits.clear();
+    }
+
     public List<Fruit> fruits() {
         return readOnlyFruits;
     }

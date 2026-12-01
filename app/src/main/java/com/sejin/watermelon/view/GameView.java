@@ -27,6 +27,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     private final GameRenderer renderer = new GameRenderer();
 
+    /** 2단계 테스트용 물리 값 조정 패널. 게임 스레드에서만 쓴다. */
+    private final DebugTuningPanel tuningPanel = new DebugTuningPanel();
+
     /** 게임 상태. 게임 스레드에서만 읽고 쓴다 (스레드를 시작하기 전에 만들어 둔다). */
     private final Game game = new Game(new Random());
 
@@ -110,7 +113,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     void step() {
         float[] tap;
         while ((tap = pendingTaps.poll()) != null) {
-            game.spawnRandomFruitAt(tap[0], tap[1]);
+            if (tap[1] < DebugTuningPanel.BOTTOM) {
+                tuningPanel.handleTap(tap[0], game);
+            } else {
+                game.spawnRandomFruitAt(tap[0], tap[1]);
+            }
         }
         game.step();
     }
@@ -123,6 +130,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             canvas.drawColor(Color.BLACK);
             return;
         }
-        renderer.draw(canvas, current, game);
+        renderer.draw(canvas, current, game, tuningPanel);
     }
 }
