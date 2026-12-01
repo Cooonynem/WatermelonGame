@@ -33,7 +33,7 @@ final class DebugTuningPanel {
 
     /** 버튼별 후보 값. 양 끝은 일부러 극단적인 값이다. 기본값(상수 클래스 값)이 꼭 들어 있어야 한다. */
     private static final float[][] CHOICES = {
-            {0f, 0.1f, 0.3f, 0.6f, 0.9f},
+            {0f, 0.02f, 0.04f, 0.06f, 0.08f, 0.1f},
             {0f, 0.2f, 0.5f, 0.8f, 1.0f},
             {0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f},
             {0.5f, 1f, 1.5f, 2f, 3f},
@@ -94,7 +94,9 @@ final class DebugTuningPanel {
     }
 
     private String valueText(int column) {
-        String number = String.format(Locale.US, "%.1f", value(column));
+        // 튀는 정도는 0.02 간격이라 소수 둘째 자리까지 보여준다.
+        String pattern = column == RESTITUTION ? "%.2f" : "%.1f";
+        String number = String.format(Locale.US, pattern, value(column));
         return column == FALL_TIME ? number + "초" : number;
     }
 
