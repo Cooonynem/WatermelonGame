@@ -10,6 +10,7 @@ import org.jbox2d.dynamics.BodyDef;
 import org.jbox2d.dynamics.BodyType;
 import org.jbox2d.dynamics.FixtureDef;
 import org.jbox2d.dynamics.World;
+import org.jbox2d.dynamics.contacts.Contact;
 
 /**
  * JBox2D 물리 세계. JBox2D를 직접 다루는 코드는 이 패키지에만 둔다.
@@ -72,11 +73,35 @@ public final class PhysicsWorld {
         fixture.restitution = FRUIT_RESTITUTION;
         body.createFixture(fixture);
 
-        return new FruitBody(body, radius);
+        FruitBody fruit = new FruitBody(body, radius);
+        body.setUserData(fruit); // 접촉 목록에서 과일 몸체를 다시 찾기 위해 붙여 둔다
+        return fruit;
     }
 
     public void destroyFruit(FruitBody fruit) {
         world.destroyBody(fruit.engineBody());
+    }
+
+    /** 닿아 있는 과일 두 개를 알려 받는 콜백. 게임 로직이 JBox2D의 접촉 클래스를 몰라도 되게 한다. */
+    public interface TouchingPairVisitor {
+        void visit(FruitBody a, FruitBody b);
+    }
+
+    /**
+     * 지금 서로 닿아 있는 과일 쌍을 모두 알려 준다. 벽·바닥과의 접촉은 빼고 알려 준다.
+     * 이 안에서는 과일을 만들거나 지우면 안 된다. 바꿀 일은 모아 두었다가 끝난 뒤에 처리한다.
+     */
+    public void forEachTouchingPair(TouchingPairVisitor visitor) {
+        for (Contact contact = world.getContactList(); contact != null; contact = contact.getNext()) {
+            if (!contact.isTouching()) {
+                continue; // 엔진은 아직 닿지 않은 가까운 쌍도 목록에 둔다
+            }
+            Object a = contact.getFixtureA().getBody().getUserData();
+            Object b = contact.getFixtureB().getBody().getUserData();
+            if (a instanceof FruitBody && b instanceof FruitBody) {
+                visitor.visit((FruitBody) a, (FruitBody) b);
+            }
+        }
     }
 
     /** 고정 스텝 1번만큼 물리를 진행한다. */

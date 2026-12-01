@@ -118,6 +118,16 @@ public final class GameConstants {
     /** 다음 과일로 나올 수 있는 가장 높은 단계 (1~5단계 중 무작위). */
     public static final int MAX_SPAWN_LEVEL = 5;
 
+    // ===== 점수 =====
+
+    /** 수박 두 개가 합쳐져 사라질 때의 점수. 최종 목표이므로 가장 크다. */
+    public static final int WATERMELON_PAIR_SCORE = 1000;
+
+    /** k단계 과일 두 개가 합쳐질 때의 점수: k(k+1)/2 (1, 3, 6, … 55). */
+    public static int mergeScore(int level) {
+        return level * (level + 1) / 2;
+    }
+
     /** 단계(1~11)별 반지름. 체리 기준 1.0 + 0.45 × (단계 − 1)배. */
     public static float fruitRadius(int level) {
         return CHERRY_RADIUS * (1f + RADIUS_GROWTH_PER_LEVEL * (level - 1));

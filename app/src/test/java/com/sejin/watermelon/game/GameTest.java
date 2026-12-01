@@ -32,10 +32,10 @@ public class GameTest {
             assertTrue(game.heldLevel() >= 1 && game.heldLevel() <= MAX_SPAWN_LEVEL);
             assertTrue(game.nextLevel() >= 1 && game.nextLevel() <= MAX_SPAWN_LEVEL);
             game.drop();
+            // 떨어뜨린 순간의 과일을 확인한다. 나중에는 합체로 6단계 이상이 생길 수 있다.
+            Fruit dropped = game.fruits().get(game.fruits().size() - 1);
+            assertTrue(dropped.level >= 1 && dropped.level <= MAX_SPAWN_LEVEL);
             stepUntilCooldownEnds();
-        }
-        for (Fruit fruit : game.fruits()) {
-            assertTrue(fruit.level >= 1 && fruit.level <= MAX_SPAWN_LEVEL);
         }
     }
 
@@ -81,6 +81,75 @@ public class GameTest {
     }
 
     @Test
+    public void 같은_단계_두_개가_닿으면_느린_과일_위치에_다음_단계가_생긴다() {
+        float r = fruitRadius(2);
+        float restX = 400f;
+        game.spawnFruit(2, restX, CONTAINER_BOTTOM - r);          // 바닥에 멈춰 있는 과일 (느림)
+        game.spawnFruit(2, restX + r, CONTAINER_BOTTOM - 4 * r);  // 비스듬히 떨어지는 과일 (빠름)
+
+        stepUntilFruitCount(1, 120);
+
+        Fruit merged = game.fruits().get(0);
+        assertEquals(3, merged.level);
+        assertEquals("느린 과일의 위치에 생겨야 한다", restX, merged.x(), 5f);
+        assertEquals(mergeScore(2), game.score());
+    }
+
+    @Test
+    public void 다른_단계는_합쳐지지_않는다() {
+        float r1 = fruitRadius(1);
+        float r2 = fruitRadius(2);
+        game.spawnFruit(1, 400f, CONTAINER_BOTTOM - r1);
+        game.spawnFruit(2, 400f + r1 + r2 - 1f, CONTAINER_BOTTOM - r2);
+
+        for (int s = 0; s < 120; s++) {
+            game.step();
+        }
+        assertEquals(2, game.fruits().size());
+        assertEquals(0, game.score());
+    }
+
+    @Test
+    public void 수박_두_개가_닿으면_둘_다_사라지고_1000점() {
+        float r = fruitRadius(FRUIT_LEVEL_COUNT);
+        float y = CONTAINER_BOTTOM - r;
+        game.spawnFruit(FRUIT_LEVEL_COUNT, CONTAINER_LEFT + r, y);
+        game.spawnFruit(FRUIT_LEVEL_COUNT, CONTAINER_LEFT + 3 * r - 1f, y);
+
+        stepUntilFruitCount(0, 60);
+
+        assertEquals(WATERMELON_PAIR_SCORE, game.score());
+    }
+
+    @Test
+    public void 세_개가_닿아도_과일_하나는_한_번에_한_번만_합쳐진다() {
+        float r = fruitRadius(1);
+        float y = CONTAINER_BOTTOM - r;
+        game.spawnFruit(1, 300f, y);
+        game.spawnFruit(1, 300f + 2 * r - 1f, y);
+        game.spawnFruit(1, 300f + 4 * r - 2f, y);
+
+        game.step();
+
+        assertEquals(2, game.fruits().size());
+        assertEquals(mergeScore(1), game.score());
+    }
+
+    @Test
+    public void 벽_모서리에서_합쳐져도_벽과_겹치지_않는다() {
+        float r = fruitRadius(5);
+        game.spawnFruit(5, CONTAINER_LEFT + r, CONTAINER_BOTTOM - r);
+        game.spawnFruit(5, CONTAINER_LEFT + r, CONTAINER_BOTTOM - 4 * r);
+
+        for (int s = 0; s < 3 * 60; s++) {
+            game.step();
+            assertAllInsideContainer();
+        }
+        assertEquals(1, game.fruits().size());
+        assertEquals(6, game.fruits().get(0).level);
+    }
+
+    @Test
     public void 과일_30개를_쌓아도_벽과_겹치지_않고_멈춘다() {
         Random random = new Random(7);
         for (int i = 0; i < 30; i++) {
@@ -92,7 +161,6 @@ public class GameTest {
                 assertAllInsideContainer();
             }
         }
-        assertEquals(30, game.fruits().size());
         for (int s = 0; s < 10 * 60; s++) {
             game.step();
             assertAllInsideContainer();
@@ -101,6 +169,13 @@ public class GameTest {
             assertTrue("10초 뒤에도 움직이는 과일: 속도=" + fruit.body.speed(),
                     fruit.body.speed() < 1f);
         }
+    }
+
+    private void stepUntilFruitCount(int count, int maxSteps) {
+        for (int s = 0; s < maxSteps && game.fruits().size() != count; s++) {
+            game.step();
+        }
+        assertEquals(count, game.fruits().size());
     }
 
     private void stepUntilCooldownEnds() {

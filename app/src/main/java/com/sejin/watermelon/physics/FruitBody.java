@@ -57,6 +57,12 @@ public final class FruitBody {
         return body.getAngularVelocity();
     }
 
+    /** 속도를 바꾼다. 합체로 생긴 과일이 원래 과일의 속도를 이어받을 때 쓴다. */
+    public void setVelocity(float vx, float vy, float angularVelocity) {
+        body.setLinearVelocity(new Vec2(PhysicsWorld.toMeters(vx), PhysicsWorld.toMeters(vy)));
+        body.setAngularVelocity(angularVelocity);
+    }
+
     /** 엔진이 멈췄다고 판단해 계산에서 뺀 상태인지. */
     public boolean isSleeping() {
         return !body.isAwake();
