@@ -38,6 +38,8 @@ final class GameThread extends Thread {
             int steps = timestep.advance(now - lastNanos);
             lastNanos = now;
 
+            // 입력은 스텝 수와 관계없이 매 프레임 처리한다. 스텝이 0번인 프레임에도 일시정지가 바로 보이게 하기 위해서다.
+            view.processInput();
             for (int i = 0; i < steps; i++) {
                 view.step();
             }

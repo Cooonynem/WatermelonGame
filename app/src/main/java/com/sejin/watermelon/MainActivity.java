@@ -8,6 +8,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.window.OnBackInvokedDispatcher;
 
 import com.sejin.watermelon.view.GameView;
 
@@ -32,6 +33,20 @@ public class MainActivity extends Activity {
         gameView = new GameView(this);
         setContentView(gameView);
         hideSystemBars();
+
+        // 뒤로 가기 버튼은 앱을 끄지 않고 일시정지 창을 열고 닫는다. 앱은 일시정지 창의 "게임 종료"로 끈다.
+        // Android 13 이상은 이 방식으로 받아야 한다 (예측형 뒤로 가기에서는 onBackPressed가 불리지 않는다).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, gameView::onBackPressed);
+        }
+    }
+
+    /** Android 12 이하의 뒤로 가기 버튼. */
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        gameView.onBackPressed();
     }
 
     @Override

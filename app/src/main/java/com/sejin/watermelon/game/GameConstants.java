@@ -47,12 +47,29 @@ public final class GameConstants {
     public static final float HUD_SCORE_Y = 122f;
     public static final float HUD_SCORE_TEXT_SIZE = 64f;
 
-    /** 오른쪽 위: 다음 과일. 실제 크기의 NEXT_FRUIT_SCALE배로 줄여 그린다. */
-    public static final float NEXT_FRUIT_X = 800f;
-    public static final float NEXT_FRUIT_Y = 80f;
-    public static final float NEXT_FRUIT_SCALE = 0.6f;
-    public static final float HUD_NEXT_LABEL_X = 730f;
+    /** 오른쪽 맨 위: 일시정지 버튼 (중심 위치). 손가락으로 누르기 쉽게 터치 영역은 그림보다 넓다. */
+    public static final float PAUSE_BUTTON_X = 830f;
+    public static final float PAUSE_BUTTON_Y = 50f;
+    public static final float PAUSE_BUTTON_SIZE = 60f;
+    public static final float PAUSE_BUTTON_TOUCH_SIZE = 100f;
+
+    /**
+     * 일시정지 버튼 아래: 다음 과일. 실제 크기의 NEXT_FRUIT_SCALE배로 줄여 그린다.
+     * 5단계 과일을 들고 오른쪽 끝에 붙여도 겹치지 않을 만큼 작게 한다.
+     */
+    public static final float NEXT_FRUIT_X = 830f;
+    public static final float NEXT_FRUIT_Y = 135f;
+    public static final float NEXT_FRUIT_SCALE = 0.45f;
+    public static final float HUD_NEXT_LABEL_X = 770f;
     public static final float HUD_NEXT_LABEL_TEXT_SIZE = 32f;
+
+    // ===== 일시정지 창 =====
+
+    public static final float MENU_BUTTON_WIDTH = 520f;
+    public static final float MENU_BUTTON_HEIGHT = 110f;
+    public static final float MENU_BUTTON_GAP = 30f;
+    public static final float MENU_TITLE_TEXT_SIZE = 72f;
+    public static final float MENU_BUTTON_TEXT_SIZE = 44f;
 
     /** 낙하 가이드선 (세로 점선). */
     public static final float GUIDE_LINE_WIDTH = 4f;
@@ -116,6 +133,12 @@ public final class GameConstants {
     public static final int COLOR_LIMIT_LINE = 0xFFE5533D;
     public static final int COLOR_HUD_TEXT = 0xFF5A3E2B;
     public static final int COLOR_GUIDE_LINE = 0x995A3E2B;
+    public static final int COLOR_PAUSE_BUTTON = 0xFF8D6E4A;
+    /** 일시정지 창 뒤로 게임 화면을 어둡게 덮는 색. */
+    public static final int COLOR_DIM = 0xB3000000;
+    public static final int COLOR_MENU_TITLE = 0xFFFFFFFF;
+    public static final int COLOR_MENU_BUTTON = 0xFFFFF3D6;
+    public static final int COLOR_MENU_BUTTON_TEXT = 0xFF5A3E2B;
 
     /** 이미지가 없을 때 과일을 그리는 색. 1단계(체리)부터 11단계(수박)까지. */
     public static final int[] FRUIT_COLORS = {

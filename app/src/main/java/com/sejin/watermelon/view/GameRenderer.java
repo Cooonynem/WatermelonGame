@@ -34,7 +34,7 @@ final class GameRenderer {
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
     }
 
-    void draw(Canvas canvas, Viewport viewport, Game game) {
+    void draw(Canvas canvas, Viewport viewport, Game game, boolean paused, boolean soundOn) {
         canvas.drawColor(COLOR_OUTSIDE);
 
         canvas.save();
@@ -56,6 +56,9 @@ final class GameRenderer {
         }
         drawLimitLine(canvas);
         drawHud(canvas, game);
+        if (paused) {
+            drawPauseMenu(canvas, soundOn);
+        }
 
         canvas.restore();
     }
@@ -104,8 +107,10 @@ final class GameRenderer {
                 CONTAINER_RIGHT, LIMIT_LINE_Y + halfThickness);
     }
 
-    /** 왼쪽 위에 최고점수와 현재 점수, 오른쪽 위에 다음 과일을 그린다. */
+    /** 왼쪽 위에 최고점수와 현재 점수, 오른쪽 맨 위에 일시정지 버튼, 그 아래에 다음 과일을 그린다. */
     private void drawHud(Canvas canvas, Game game) {
+        drawPauseButton(canvas);
+
         textPaint.setTextAlign(Paint.Align.LEFT);
         textPaint.setTextSize(HUD_BEST_TEXT_SIZE);
         canvas.drawText("최고 " + game.bestScore(), HUD_LEFT, HUD_BEST_Y, textPaint);
@@ -117,6 +122,50 @@ final class GameRenderer {
         canvas.drawText("다음", HUD_NEXT_LABEL_X, NEXT_FRUIT_Y + HUD_NEXT_LABEL_TEXT_SIZE / 3f, textPaint);
         int next = game.nextLevel();
         drawFruit(canvas, next, NEXT_FRUIT_X, NEXT_FRUIT_Y, fruitRadius(next) * NEXT_FRUIT_SCALE, 0f);
+    }
+
+    /** 둥근 사각형 안에 세로 막대 두 개(Ⅱ)를 그린다. */
+    private void drawPauseButton(Canvas canvas) {
+        float half = PAUSE_BUTTON_SIZE / 2f;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(COLOR_PAUSE_BUTTON);
+        canvas.drawRoundRect(PAUSE_BUTTON_X - half, PAUSE_BUTTON_Y - half,
+                PAUSE_BUTTON_X + half, PAUSE_BUTTON_Y + half, 12f, 12f, paint);
+
+        float barWidth = PAUSE_BUTTON_SIZE * 0.15f;
+        float barHeight = PAUSE_BUTTON_SIZE * 0.5f;
+        float barOffset = PAUSE_BUTTON_SIZE * 0.14f; // 버튼 중심에서 막대 중심까지
+        paint.setColor(COLOR_MENU_BUTTON);
+        for (int side = -1; side <= 1; side += 2) {
+            float cx = PAUSE_BUTTON_X + side * barOffset;
+            canvas.drawRect(cx - barWidth / 2f, PAUSE_BUTTON_Y - barHeight / 2f,
+                    cx + barWidth / 2f, PAUSE_BUTTON_Y + barHeight / 2f, paint);
+        }
+    }
+
+    /** 게임 화면을 어둡게 덮고 가운데에 일시정지 창을 그린다. */
+    private void drawPauseMenu(Canvas canvas, boolean soundOn) {
+        fillRect(canvas, COLOR_DIM, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setColor(COLOR_MENU_TITLE);
+        textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
+        canvas.drawText("일시정지", LOGICAL_WIDTH / 2f, PauseMenu.TITLE_Y, textPaint);
+
+        String[] labels = {"계속하기", "재시작", soundOn ? "효과음 켜짐" : "효과음 꺼짐", "게임 종료"};
+        textPaint.setColor(COLOR_MENU_BUTTON_TEXT);
+        textPaint.setTextSize(MENU_BUTTON_TEXT_SIZE);
+        for (int i = 0; i < PauseMenu.BUTTON_COUNT; i++) {
+            float top = PauseMenu.buttonTop(i);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(COLOR_MENU_BUTTON);
+            canvas.drawRoundRect(PauseMenu.LEFT, top, PauseMenu.RIGHT, top + MENU_BUTTON_HEIGHT,
+                    24f, 24f, paint);
+            // 글자 높이의 약 1/3만큼 내리면 세로 가운데에 온다.
+            float baseline = top + MENU_BUTTON_HEIGHT / 2f + MENU_BUTTON_TEXT_SIZE / 3f;
+            canvas.drawText(labels[i], LOGICAL_WIDTH / 2f, baseline, textPaint);
+        }
+        textPaint.setColor(COLOR_HUD_TEXT);
     }
 
     private void fillRect(Canvas canvas, int color,
