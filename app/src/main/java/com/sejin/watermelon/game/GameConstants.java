@@ -40,7 +40,7 @@ public final class GameConstants {
     public static final float PIXELS_PER_METER = 100f;
 
     /** 들고 있는 높이에서 바닥까지 떨어지는 데 걸리는 시간(초). 이 값으로 중력을 정한다. */
-    public static final float FALL_TIME_SECONDS = 1.0f;
+    public static final float FALL_TIME_SECONDS = 1.5f;
 
     /** 중력 가속도 (논리 좌표/초², 아래 방향). 거리 = ½·g·t² 를 g에 대해 푼 값. */
     public static final float GRAVITY = gravityForFallTime(FALL_TIME_SECONDS);
@@ -62,9 +62,9 @@ public final class GameConstants {
     /** 마찰 (0 = 얼음, 1 = 고무). 벽·바닥과 과일 모두 이 값을 쓴다. */
     public static final float FRICTION = 0.5f;
     /** 튀는 정도 (0 = 안 튐, 1 = 그대로 튐). */
-    public static final float FRUIT_RESTITUTION = 0.1f;
+    public static final float FRUIT_RESTITUTION = 0.01f;
     /** 회전 감쇠. 클수록 구르다 빨리 멈춘다. */
-    public static final float FRUIT_ANGULAR_DAMPING = 1.0f;
+    public static final float FRUIT_ANGULAR_DAMPING = 1.5f;
 
     // ===== 과일 =====
 
