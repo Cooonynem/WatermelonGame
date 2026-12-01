@@ -35,7 +35,7 @@ final class DebugTuningPanel {
     private static final float[][] CHOICES = {
             {0f, 0.1f, 0.3f, 0.6f, 0.9f},
             {0f, 0.2f, 0.5f, 0.8f, 1.0f},
-            {0f, 0.3f, 1f, 3f, 10f},
+            {0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f},
             {0.5f, 1f, 1.5f, 2f, 3f},
     };
     private static final float[] DEFAULTS = {
