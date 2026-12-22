@@ -105,8 +105,8 @@ public final class GameConstants {
      * 마찰 (0 = 얼음, 1 = 고무). 엔진은 닿은 두 물체의 마찰을 √(a × b)로 섞는다.
      * 그래서 과일끼리는 FRUIT_FRICTION, 과일과 벽·바닥 사이는 √(FRUIT_FRICTION × WALL_FRICTION)이다.
      */
-    public static final float FRUIT_FRICTION = 0.5f;
-    public static final float WALL_FRICTION = 0.5f;
+    public static final float FRUIT_FRICTION = 0.2f;
+    public static final float WALL_FRICTION = 0.2f;
     /** 튀는 정도 (0 = 안 튐, 1 = 그대로 튐). */
     public static final float FRUIT_RESTITUTION = 0.01f;
     /** 회전 감쇠. 클수록 구르다 빨리 멈춘다. */
