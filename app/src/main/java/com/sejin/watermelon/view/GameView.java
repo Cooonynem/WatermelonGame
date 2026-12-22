@@ -27,6 +27,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     private static final String PREFS_NAME = "settings";
     private static final String KEY_SOUND_ON = "sound_on";
+    private static final String KEY_BEST_SCORE = "best_score";
 
     private boolean activityResumed;
     private boolean surfaceReady;
@@ -39,7 +40,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     // ===== 아래 필드는 게임 스레드에서만 읽고 쓴다 (스레드를 시작하기 전에 만들어 둔다) =====
 
     /** 게임 한 판의 상태. 재시작하면 새로 만든다. */
-    private Game game = new Game(random);
+    private Game game;
     /** 일시정지 중이면 true. 이때는 게임을 진행하지 않고 일시정지 창을 띄운다. */
     private boolean paused;
     private boolean soundOn;
@@ -79,7 +80,23 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         super(context);
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         soundOn = prefs.getBoolean(KEY_SOUND_ON, true);
+        game = new Game(random, prefs.getInt(KEY_BEST_SCORE, 0));
         getHolder().addCallback(this);
+    }
+
+    /**
+     * 최고점수를 저장한다. 게임 오버, 재시작, 앱이 백그라운드로 갈 때 부른다.
+     * game.bestScore()는 저장된 값과 이번 판 점수 중 큰 값이라 저장된 값보다 작아지지 않는다.
+     */
+    private void saveBestScore() {
+        prefs.edit().putInt(KEY_BEST_SCORE, game.bestScore()).apply();
+    }
+
+    /** 새 판을 시작한다. 지금 판의 최고점수를 먼저 저장하고, 새 판에 넘겨준다. */
+    private void restart() {
+        saveBestScore();
+        game = new Game(random, game.bestScore());
+        paused = false;
     }
 
     /** Activity의 onResume에서 부른다. */
@@ -88,11 +105,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         updateThread();
     }
 
-    /** Activity의 onPause에서 부른다. 돌아왔을 때 일시정지 창이 떠 있도록 일시정지를 걸어 둔다. */
+    /**
+     * Activity의 onPause에서 부른다. 돌아왔을 때 일시정지 창이 떠 있도록 일시정지를 걸어 두고, 최고점수를 저장한다.
+     * 앱이 백그라운드에서 그대로 종료될 수도 있기 때문이다.
+     */
     public void pause() {
         pendingInputs.add(new Input(Input.APP_PAUSED, 0f, 0f));
         activityResumed = false;
         updateThread();
+        // 위에서 게임 스레드가 완전히 끝났으므로, 여기서(UI 스레드) game을 읽어도 안전하다.
+        saveBestScore();
     }
 
     /** Activity에서 뒤로 가기 버튼이 눌리면 부른다. 일시정지 창을 열거나 닫는다. */
@@ -164,15 +186,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     void processInput() {
         Input input;
         while ((input = pendingInputs.poll()) != null) {
+            // 게임 오버 창이 떠 있을 때는 게임이 이미 멈춰 있으므로 일시정지를 걸지 않는다.
             switch (input.type) {
                 case Input.APP_PAUSED:
-                    paused = true;
+                    if (!game.isOver()) {
+                        paused = true;
+                    }
                     break;
                 case Input.BACK:
-                    paused = !paused;
+                    if (!game.isOver()) {
+                        paused = !paused;
+                    }
                     break;
                 default:
-                    if (paused) {
+                    if (game.isOver()) {
+                        handleGameOverTouch(input);
+                    } else if (paused) {
                         handleMenuTouch(input);
                     } else {
                         handleGameTouch(input);
@@ -186,6 +215,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private void handleGameTouch(Input input) {
         if (input.type == Input.DOWN) {
             touchStartedOnPauseButton = isOnPauseButton(input.x, input.y);
+            touchStartedInMenu = false; // 게임 화면에서 시작한 터치는 창의 버튼을 누르지 않는다
         }
         if (touchStartedOnPauseButton) {
             if (input.type == Input.UP) {
@@ -202,23 +232,40 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    /** 일시정지 중 터치: 일시정지 창 안에서 누르고 뗀 버튼을 실행한다. */
-    private void handleMenuTouch(Input input) {
+    /**
+     * 창(일시정지 창, 게임 오버 창)이 뜬 뒤에 누르고 뗀 터치이면 true.
+     * 창이 뜨기 전부터 누르고 있던 손을 떼서 버튼이 잘못 눌리는 것을 막는다.
+     */
+    private boolean isTapInWindow(Input input) {
         if (input.type == Input.DOWN) {
             touchStartedInMenu = true;
-            return;
+            return false;
         }
         if (input.type != Input.UP || !touchStartedInMenu) {
-            return;
+            return false;
         }
         touchStartedInMenu = false;
+        return true;
+    }
+
+    /** 게임 오버 중 터치: 다시하기 버튼을 누르고 떼면 새 판을 시작한다. */
+    private void handleGameOverTouch(Input input) {
+        if (isTapInWindow(input) && GameOverPanel.isOnRestartButton(input.x, input.y)) {
+            restart();
+        }
+    }
+
+    /** 일시정지 중 터치: 일시정지 창 안에서 누르고 뗀 버튼을 실행한다. */
+    private void handleMenuTouch(Input input) {
+        if (!isTapInWindow(input)) {
+            return;
+        }
         switch (PauseMenu.buttonAt(input.x, input.y)) {
             case PauseMenu.RESUME:
                 paused = false;
                 break;
             case PauseMenu.RESTART:
-                game = new Game(random);
-                paused = false;
+                restart();
                 break;
             case PauseMenu.SOUND:
                 soundOn = !soundOn;
@@ -238,10 +285,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         return Math.abs(x - PAUSE_BUTTON_X) <= half && Math.abs(y - PAUSE_BUTTON_Y) <= half;
     }
 
-    /** 고정 스텝 1번. 게임 스레드에서 불린다. 일시정지 중에는 게임이 멈춘다. */
+    /** 고정 스텝 1번. 게임 스레드에서 불린다. 일시정지 중에는 게임이 멈춘다. 게임 오버가 되는 순간 최고점수를 저장한다. */
     void step() {
-        if (!paused) {
-            game.step();
+        if (paused) {
+            return;
+        }
+        boolean wasOver = game.isOver();
+        game.step();
+        if (!wasOver && game.isOver()) {
+            saveBestScore();
         }
     }
 

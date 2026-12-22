@@ -43,20 +43,24 @@ final class GameRenderer {
 
         fillRect(canvas, COLOR_BACKGROUND, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
         drawContainer(canvas);
+        // 게임 오버 뒤에는 들고 있는 과일과 가이드선을 그리지 않는다.
+        boolean showHeld = game.hasHeldFruit() && !game.isOver();
         // 가이드선을 과일보다 먼저 그려서, 쌓인 과일에 가려 그 위까지만 보이게 한다.
-        if (game.hasHeldFruit()) {
+        if (showHeld) {
             drawGuideLine(canvas, game);
         }
         for (Fruit fruit : game.fruits()) {
             drawFruit(canvas, fruit.level, fruit.x(), fruit.y(), fruit.radius(), fruit.angle());
         }
-        if (game.hasHeldFruit()) {
+        if (showHeld) {
             int level = game.heldLevel();
             drawFruit(canvas, level, game.holdX(), HOLD_Y, fruitRadius(level), 0f);
         }
         drawLimitLine(canvas);
         drawHud(canvas, game);
-        if (paused) {
+        if (game.isOver()) {
+            drawGameOver(canvas, game);
+        } else if (paused) {
             drawPauseMenu(canvas, soundOn);
         }
 
@@ -165,6 +169,36 @@ final class GameRenderer {
             float baseline = top + MENU_BUTTON_HEIGHT / 2f + MENU_BUTTON_TEXT_SIZE / 3f;
             canvas.drawText(labels[i], LOGICAL_WIDTH / 2f, baseline, textPaint);
         }
+        textPaint.setColor(COLOR_HUD_TEXT);
+    }
+
+    /** 게임 화면을 어둡게 덮고 점수, 최고점수, 신기록이면 "New Best!", 다시하기 버튼을 그린다. */
+    private void drawGameOver(Canvas canvas, Game game) {
+        fillRect(canvas, COLOR_DIM, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        float centerX = LOGICAL_WIDTH / 2f;
+
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setColor(COLOR_MENU_TITLE);
+        textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
+        canvas.drawText("게임 오버", centerX, GAME_OVER_TITLE_Y, textPaint);
+        textPaint.setTextSize(GAME_OVER_SCORE_TEXT_SIZE);
+        canvas.drawText("점수 " + game.score(), centerX, GAME_OVER_SCORE_Y, textPaint);
+        textPaint.setTextSize(GAME_OVER_BEST_TEXT_SIZE);
+        canvas.drawText("최고점수 " + game.bestScore(), centerX, GAME_OVER_BEST_Y, textPaint);
+        if (game.isNewBest()) {
+            textPaint.setColor(COLOR_NEW_BEST);
+            textPaint.setTextSize(GAME_OVER_NEW_BEST_TEXT_SIZE);
+            canvas.drawText("New Best!", centerX, GAME_OVER_NEW_BEST_Y, textPaint);
+        }
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(COLOR_MENU_BUTTON);
+        canvas.drawRoundRect(GameOverPanel.LEFT, GameOverPanel.TOP,
+                GameOverPanel.RIGHT, GameOverPanel.BOTTOM, 24f, 24f, paint);
+        textPaint.setColor(COLOR_MENU_BUTTON_TEXT);
+        textPaint.setTextSize(MENU_BUTTON_TEXT_SIZE);
+        float baseline = GameOverPanel.TOP + MENU_BUTTON_HEIGHT / 2f + MENU_BUTTON_TEXT_SIZE / 3f;
+        canvas.drawText("다시하기", centerX, baseline, textPaint);
         textPaint.setColor(COLOR_HUD_TEXT);
     }
 

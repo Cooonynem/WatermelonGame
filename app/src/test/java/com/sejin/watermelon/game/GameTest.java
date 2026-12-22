@@ -31,6 +31,8 @@ public class GameTest {
         for (int i = 0; i < 20; i++) {
             assertTrue(game.heldLevel() >= 1 && game.heldLevel() <= MAX_SPAWN_LEVEL);
             assertTrue(game.nextLevel() >= 1 && game.nextLevel() <= MAX_SPAWN_LEVEL);
+            // 한 곳에만 떨어뜨리면 쌓여서 게임 오버가 되므로 용기 여러 곳에 나눠 떨어뜨린다.
+            game.moveHeld(CONTAINER_LEFT + 80f + (i % 5) * 155f);
             game.drop();
             // 떨어뜨린 순간의 과일을 확인한다. 나중에는 합체로 6단계 이상이 생길 수 있다.
             Fruit dropped = game.fruits().get(game.fruits().size() - 1);
@@ -171,6 +173,100 @@ public class GameTest {
         }
     }
 
+    @Test
+    public void 막_떨어뜨린_과일은_1초_동안_게임_오버_판정에서_빠진다() {
+        game.drop();
+        Fruit dropped = game.fruits().get(0);
+        // 떨어뜨리는 높이는 제한선보다 위지만 판정에서 빠진다.
+        assertTrue(dropped.y() - dropped.radius() < LIMIT_LINE_Y);
+        assertFalse(dropped.isOverLimit());
+
+        // 떨어뜨리지 않고 그냥 생긴 과일은 바로 판정한다.
+        Fruit spawned = game.spawnFruit(1, 200f, HOLD_Y);
+        assertTrue(spawned.isOverLimit());
+
+        int graceSteps = Math.round(DROP_GRACE_SECONDS * 60);
+        for (int s = 0; s < graceSteps - 1; s++) {
+            game.step();
+        }
+        assertTrue(dropped.graceSteps > 0);
+        game.step();
+        assertEquals(0, dropped.graceSteps);
+    }
+
+    @Test
+    public void 과일이_제한선_위에_2초_연속_있으면_게임_오버() {
+        Random random = new Random(3);
+        int gameOverSteps = Math.round(GAME_OVER_SECONDS * 60);
+        int overLimitInARow = 0;
+        for (int s = 0; s < 300 * 60 && !game.isOver(); s++) {
+            if (game.hasHeldFruit()) {
+                game.moveHeld(CONTAINER_LEFT + random.nextFloat() * (CONTAINER_RIGHT - CONTAINER_LEFT));
+                game.drop();
+            }
+            game.step();
+            boolean anyOverLimit = false;
+            for (Fruit fruit : game.fruits()) {
+                anyOverLimit |= fruit.isOverLimit();
+            }
+            overLimitInARow = anyOverLimit ? overLimitInARow + 1 : 0;
+            // 2초가 되기 전에는 끝나지 않고, 2초가 되면 바로 끝난다.
+            assertEquals("step " + s, overLimitInARow >= gameOverSteps, game.isOver());
+        }
+        assertTrue("계속 쌓으면 게임 오버가 되어야 한다", game.isOver());
+    }
+
+    @Test
+    public void 게임_오버_뒤에는_과일이_멈추고_떨어뜨릴_수_없다() {
+        Random random = new Random(3);
+        while (!game.isOver()) {
+            if (game.hasHeldFruit()) {
+                game.moveHeld(CONTAINER_LEFT + random.nextFloat() * (CONTAINER_RIGHT - CONTAINER_LEFT));
+                game.drop();
+            }
+            game.step();
+        }
+        int count = game.fruits().size();
+        int score = game.score();
+        float x = game.fruits().get(0).x();
+        float y = game.fruits().get(0).y();
+
+        for (int s = 0; s < 120; s++) {
+            game.drop();
+            game.step();
+        }
+        assertEquals(count, game.fruits().size());
+        assertEquals(score, game.score());
+        assertEquals(x, game.fruits().get(0).x(), 0f);
+        assertEquals(y, game.fruits().get(0).y(), 0f);
+    }
+
+    @Test
+    public void 최고점수를_넘으면_최고점수가_바로_바뀌고_신기록이다() {
+        Game withBest = new Game(new Random(42), 0);
+        assertFalse("0점은 신기록이 아니다", withBest.isNewBest());
+        mergeTwoCherries(withBest);
+        assertEquals(mergeScore(1), withBest.bestScore());
+        assertTrue(withBest.isNewBest());
+    }
+
+    @Test
+    public void 최고점수를_못_넘으면_저장된_최고점수를_보여준다() {
+        Game withBest = new Game(new Random(42), 100);
+        mergeTwoCherries(withBest);
+        assertEquals(100, withBest.bestScore());
+        assertFalse(withBest.isNewBest());
+    }
+
+    private static void mergeTwoCherries(Game target) {
+        float r = fruitRadius(1);
+        float y = CONTAINER_BOTTOM - r;
+        target.spawnFruit(1, 300f, y);
+        target.spawnFruit(1, 300f + 2 * r - 1f, y);
+        target.step();
+        assertEquals(mergeScore(1), target.score());
+    }
+
     private void stepUntilFruitCount(int count, int maxSteps) {
         for (int s = 0; s < maxSteps && game.fruits().size() != count; s++) {
             game.step();
@@ -180,6 +276,8 @@ public class GameTest {
 
     private void stepUntilCooldownEnds() {
         while (!game.hasHeldFruit()) {
+            // 게임 오버가 되면 다음 과일이 오지 않으므로 무한히 기다리지 않게 바로 실패한다.
+            assertFalse("게임 오버가 되어 다음 과일이 오지 않는다", game.isOver());
             game.step();
         }
     }

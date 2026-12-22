@@ -18,6 +18,11 @@ public final class GameConstants {
     /** 한 프레임에서 따라잡는 시간의 상한. 렉이 걸려도 스텝이 한꺼번에 몰리지 않게 한다. */
     public static final long MAX_FRAME_NANOS = 250_000_000L;
 
+    /** 과일 윗부분이 제한선 위에 이만큼 연속으로 있으면 게임 오버. */
+    public static final float GAME_OVER_SECONDS = 2f;
+    /** 막 떨어뜨린 과일을 게임 오버 판정에서 빼 주는 시간. */
+    public static final float DROP_GRACE_SECONDS = 1f;
+
     // ===== 논리 좌표 (9:16, 원점은 왼쪽 위, y는 아래로 증가) =====
 
     public static final float LOGICAL_WIDTH = 900f;
@@ -70,6 +75,17 @@ public final class GameConstants {
     public static final float MENU_BUTTON_GAP = 30f;
     public static final float MENU_TITLE_TEXT_SIZE = 72f;
     public static final float MENU_BUTTON_TEXT_SIZE = 44f;
+
+    // ===== 게임 오버 창 (가운데 정렬. y는 글자 기준선, 버튼은 윗변) =====
+
+    public static final float GAME_OVER_TITLE_Y = 560f;
+    public static final float GAME_OVER_SCORE_Y = 700f;
+    public static final float GAME_OVER_SCORE_TEXT_SIZE = 60f;
+    public static final float GAME_OVER_BEST_Y = 780f;
+    public static final float GAME_OVER_BEST_TEXT_SIZE = 40f;
+    public static final float GAME_OVER_NEW_BEST_Y = 870f;
+    public static final float GAME_OVER_NEW_BEST_TEXT_SIZE = 52f;
+    public static final float GAME_OVER_BUTTON_TOP = 950f;
 
     /** 낙하 가이드선 (세로 점선). */
     public static final float GUIDE_LINE_WIDTH = 4f;
@@ -153,6 +169,8 @@ public final class GameConstants {
     public static final int COLOR_MENU_TITLE = 0xFFFFFFFF;
     public static final int COLOR_MENU_BUTTON = 0xFFFFF3D6;
     public static final int COLOR_MENU_BUTTON_TEXT = 0xFF5A3E2B;
+    /** 게임 오버 창의 "New Best!" 글자. */
+    public static final int COLOR_NEW_BEST = 0xFFFFD54F;
 
     /** 이미지가 없을 때 과일을 그리는 색. 1단계(체리)부터 11단계(수박)까지. */
     public static final int[] FRUIT_COLORS = {

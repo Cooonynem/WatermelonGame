@@ -35,6 +35,9 @@ public class StabilityTest {
     private static final float STOPPED_SPEED = 1f;
     private static final float STOPPED_SPIN = 0.05f;
 
+    /** 쌓인 과일이 제한선에서 이만큼 아래까지 올라오면 투하를 멈춘다. */
+    private static final float STOP_DROPPING_MARGIN = 150f;
+
     /** 한 판에서 떨어뜨리는 과일 수의 상한. */
     private static final int MAX_DROPS = 150;
 
@@ -47,7 +50,8 @@ public class StabilityTest {
 
     /**
      * 무작위 위치에 쿨다운이 끝날 때마다 과일을 떨어뜨린다.
-     * 과일이 제한선 위까지 쌓이면 (게임 오버 상황) 투하를 멈추고, 입력 없이 멈추기를 기다린다.
+     * 과일이 제한선 근처까지 쌓이면 투하를 멈추고, 입력 없이 멈추기를 기다린다.
+     * 게임 오버가 되면 물리가 멈춰서 "스스로 멈추는지"를 확인할 수 없으므로, 제한선에 닿기 전에 멈춘다.
      */
     private void playAndSettle(long seed) {
         Random random = new Random(seed);
@@ -55,10 +59,10 @@ public class StabilityTest {
         int drops = 0;
         int step = 0;
 
-        while (drops < MAX_DROPS) {
+        while (drops < MAX_DROPS && !game.isOver()) {
             if (game.hasHeldFruit()) {
-                if (highestTop(game) < LIMIT_LINE_Y) {
-                    break; // 게임 오버 상황이면 투하를 멈춘다
+                if (highestTop(game) < LIMIT_LINE_Y + STOP_DROPPING_MARGIN) {
+                    break;
                 }
                 game.moveHeld(CONTAINER_LEFT + random.nextFloat() * (CONTAINER_RIGHT - CONTAINER_LEFT));
                 game.drop();
@@ -73,6 +77,7 @@ public class StabilityTest {
             game.step();
             assertStable(game, "seed=" + seed + ", 대기 step=" + s);
         }
+        assertFalse("seed=" + seed + ": 게임 오버가 되어 물리가 멈추면 이 테스트는 의미가 없다", game.isOver());
         for (Fruit fruit : game.fruits()) {
             float speed = fruit.body.speed();
             float spin = Math.abs(fruit.body.angularVelocity());

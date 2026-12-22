@@ -41,16 +41,32 @@ public final class Game {
     private int cooldownSteps;
 
     private int score;
-    private int bestScore;
+    /** 이 판을 시작할 때의 최고점수 (저장되어 있던 값). 신기록인지 판단하는 기준이다. */
+    private final int previousBest;
 
+    /** 제한선 위에 과일이 연속으로 있었던 스텝 수. */
+    private int overLimitSteps;
+    /** 게임 오버가 되면 true. 이후로는 게임이 진행되지 않는다. */
+    private boolean over;
+
+    /** 최고점수 기록이 없는 새 게임. */
     public Game(Random random) {
+        this(random, 0);
+    }
+
+    /** previousBest: 저장되어 있던 최고점수. */
+    public Game(Random random, int previousBest) {
         this.random = random;
+        this.previousBest = previousBest;
         heldLevel = randomSpawnLevel();
         nextLevel = randomSpawnLevel();
     }
 
-    /** 고정 스텝 1번. */
+    /** 고정 스텝 1번. 게임 오버 뒤에는 아무것도 하지 않아서 과일이 그 자리에 멈춰 있다. */
     public void step() {
+        if (over) {
+            return;
+        }
         if (cooldownSteps > 0) {
             cooldownSteps--;
             if (cooldownSteps == 0) {
@@ -59,6 +75,27 @@ public final class Game {
         }
         physics.step();
         mergeTouchingFruits();
+        checkLimitLine();
+    }
+
+    /**
+     * 게임 오버 판정. 과일 윗부분이 제한선 위에 GAME_OVER_SECONDS 동안 연속으로 있으면 끝난다.
+     * 막 떨어뜨린 과일은 DROP_GRACE_SECONDS 동안 판정에서 뺀다. 떨어뜨리는 높이가 제한선보다 위이기 때문이다.
+     */
+    private void checkLimitLine() {
+        boolean anyOverLimit = false;
+        for (Fruit fruit : fruits) {
+            if (fruit.graceSteps > 0) {
+                fruit.graceSteps--;
+            }
+            if (fruit.isOverLimit()) {
+                anyOverLimit = true;
+            }
+        }
+        overLimitSteps = anyOverLimit ? overLimitSteps + 1 : 0;
+        if (overLimitSteps >= Math.round(GAME_OVER_SECONDS / STEP_SECONDS)) {
+            over = true;
+        }
     }
 
     /**
@@ -119,12 +156,13 @@ public final class Game {
         clampHoldX();
     }
 
-    /** 들고 있는 과일을 떨어뜨린다. 쿨다운 중이면 무시한다. */
+    /** 들고 있는 과일을 떨어뜨린다. 쿨다운 중이거나 게임 오버면 무시한다. */
     public void drop() {
-        if (heldLevel == 0) {
+        if (heldLevel == 0 || over) {
             return;
         }
-        spawnFruit(heldLevel, holdX, HOLD_Y);
+        Fruit dropped = spawnFruit(heldLevel, holdX, HOLD_Y);
+        dropped.graceSteps = Math.round(DROP_GRACE_SECONDS / STEP_SECONDS);
         heldLevel = 0;
         cooldownSteps = Math.round(DROP_COOLDOWN_SECONDS / STEP_SECONDS);
     }
@@ -195,8 +233,18 @@ public final class Game {
         return score;
     }
 
+    /** 최고점수. 이번 판 점수가 저장된 최고점수를 넘으면 이번 판 점수다. 게임 중에도 바로 바뀐다. */
     public int bestScore() {
-        return bestScore;
+        return Math.max(previousBest, score);
+    }
+
+    /** 이번 판 점수가 저장되어 있던 최고점수를 넘었으면 true. 게임 오버 창의 "New Best!"에 쓴다. */
+    public boolean isNewBest() {
+        return score > previousBest;
+    }
+
+    public boolean isOver() {
+        return over;
     }
 
     private static float clamp(float value, float min, float max) {
