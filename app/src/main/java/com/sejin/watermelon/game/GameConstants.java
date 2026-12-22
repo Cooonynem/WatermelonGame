@@ -101,12 +101,16 @@ public final class GameConstants {
 
     /** 모든 과일이 같은 밀도. 그래서 큰 과일이 더 무겁다. */
     public static final float FRUIT_DENSITY = 1.0f;
-    /** 마찰 (0 = 얼음, 1 = 고무). 벽·바닥과 과일 모두 이 값을 쓴다. */
-    public static final float FRICTION = 0.5f;
+    /**
+     * 마찰 (0 = 얼음, 1 = 고무). 엔진은 닿은 두 물체의 마찰을 √(a × b)로 섞는다.
+     * 그래서 과일끼리는 FRUIT_FRICTION, 과일과 벽·바닥 사이는 √(FRUIT_FRICTION × WALL_FRICTION)이다.
+     */
+    public static final float FRUIT_FRICTION = 0.5f;
+    public static final float WALL_FRICTION = 0.5f;
     /** 튀는 정도 (0 = 안 튐, 1 = 그대로 튐). */
     public static final float FRUIT_RESTITUTION = 0.01f;
     /** 회전 감쇠. 클수록 구르다 빨리 멈춘다. */
-    public static final float FRUIT_ANGULAR_DAMPING = 1.5f;
+    public static final float FRUIT_ANGULAR_DAMPING = 1.0f;
 
     // ===== 과일 =====
 

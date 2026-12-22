@@ -52,7 +52,7 @@ public final class PhysicsWorld {
         shape.setAsBox(toMeters((right - left) / 2f), toMeters((bottom - top) / 2f));
         FixtureDef fixture = new FixtureDef();
         fixture.shape = shape;
-        fixture.friction = FRICTION;
+        fixture.friction = WALL_FRICTION;
         body.createFixture(fixture);
     }
 
@@ -69,7 +69,7 @@ public final class PhysicsWorld {
         FixtureDef fixture = new FixtureDef();
         fixture.shape = shape;
         fixture.density = FRUIT_DENSITY;
-        fixture.friction = FRICTION;
+        fixture.friction = FRUIT_FRICTION;
         fixture.restitution = FRUIT_RESTITUTION;
         body.createFixture(fixture);
 
