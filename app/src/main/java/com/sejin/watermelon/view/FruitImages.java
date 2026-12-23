@@ -43,20 +43,24 @@ final class FruitImages {
     /**
      * 중심 (x, y), 반지름 r인 충돌 원에 맞춰 과일 이미지를 angle(라디안)만큼 돌려 그린다.
      * 이미지 안 몸통의 지름이 2r이 되도록 키우고, 몸통 중심이 (x, y)에 오도록 옮긴다.
+     * 이미지가 정사각형이 아니어도 되도록 가로·세로 비율을 그대로 지킨다.
+     * (몸통 지름과 중심 x는 이미지 가로 대비, 중심 y는 이미지 세로 대비 비율이다.)
      */
     void draw(Canvas canvas, int level, float x, float y, float r, float angle) {
         int i = level - 1;
-        float side = 2f * r / FRUIT_IMAGE_BODY_SIZE[i]; // 그릴 이미지 한 변의 길이
-        float left = -FRUIT_IMAGE_BODY_CENTER_X[i] * side;
-        float top = -FRUIT_IMAGE_BODY_CENTER_Y[i] * side;
-        dst.set(left, top, left + side, top + side);
+        Bitmap bitmap = bitmaps[i];
+        float width = 2f * r / FRUIT_IMAGE_BODY_SIZE[i]; // 그릴 이미지의 가로
+        float height = width * bitmap.getHeight() / bitmap.getWidth(); // 비율을 지킨 세로
+        float left = -FRUIT_IMAGE_BODY_CENTER_X[i] * width;
+        float top = -FRUIT_IMAGE_BODY_CENTER_Y[i] * height;
+        dst.set(left, top, left + width, top + height);
 
         // 몸통 중심으로 원점을 옮기고 돌린다. 논리 좌표는 y가 아래로 증가해서
         // 각도가 커지면 시계 방향인데, 캔버스 회전도 시계 방향이라 그대로 쓴다.
         canvas.save();
         canvas.translate(x, y);
         canvas.rotate((float) Math.toDegrees(angle));
-        canvas.drawBitmap(bitmaps[i], null, dst, paint);
+        canvas.drawBitmap(bitmap, null, dst, paint);
         canvas.restore();
     }
 }
