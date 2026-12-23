@@ -60,9 +60,9 @@
 - [x] 도움말 (HUD의 ? 버튼, 처음 실행 시 자동 표시)
 - [ ] 온라인 랭킹 (Firebase Firestore, 로그인 없는 오락실 방식. 규칙 전문은 구현 노트 "온라인 랭킹")
   - 사용자 작업 (Firebase 콘솔)
-    - [ ] Firebase 프로젝트 생성 (Google 애널리틱스는 꺼도 된다)
-    - [ ] Android 앱 등록 (패키지명 `com.sejin.watermelon`)
-    - [ ] `google-services.json` 다운로드 → `app/` 폴더에 넣기
+    - [x] Firebase 프로젝트 생성 (Google 애널리틱스는 꺼도 된다)
+    - [x] Android 앱 등록 (패키지명 `com.sejin.watermelon`)
+    - [x] `google-services.json` 다운로드 → `app/` 폴더에 넣기
     - [ ] Firestore 데이터베이스를 **production mode**로 생성 (test mode 사용 안 함)
     - [ ] 아래 구현 노트의 보안 규칙을 콘솔 Firestore → 규칙에 붙여넣고 게시
   - 구현 (Claude Code)
