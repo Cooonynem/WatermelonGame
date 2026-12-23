@@ -337,6 +337,30 @@ public class GameTest {
         assertFalse(notBest.contains("GAME_OVER_NEW_BEST"));
     }
 
+    @Test
+    public void 카운트다운_숫자가_바뀔_때마다_경고음_사건을_한_번씩_남긴다() {
+        Random random = new Random(3);
+        int previousSecond = 0;
+        int warnings = 0;
+        while (!game.isOver()) {
+            if (game.hasHeldFruit()) {
+                game.moveHeld(CONTAINER_LEFT + random.nextFloat() * (CONTAINER_RIGHT - CONTAINER_LEFT));
+                game.drop();
+            }
+            game.step();
+            List<String> events = pollEvents(game);
+            int second = game.countdownSecond();
+            boolean expected = second > 0 && second != previousSecond;
+            assertEquals(expected ? 1 : 0, Collections.frequency(events, "WARNING"));
+            if (expected) {
+                warnings++;
+            }
+            previousSecond = second;
+        }
+        // 마지막 카운트다운은 3, 2, 1을 모두 지나야 게임 오버가 된다.
+        assertTrue(warnings >= 3);
+    }
+
     /** 무작위로 떨어뜨려 게임 오버까지 진행하고, 그동안의 사건을 모두 돌려준다. */
     private static List<String> playUntilOver(Game target) {
         Random random = new Random(3);

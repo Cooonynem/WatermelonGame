@@ -188,7 +188,7 @@ final class GameRenderer {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextSize(COUNTDOWN_TEXT_SIZE);
         textPaint.setColor(COLOR_COUNTDOWN);
-        canvas.drawText(String.valueOf((int) Math.ceil(countdown)), LOGICAL_WIDTH / 2f, COUNTDOWN_Y, textPaint);
+        canvas.drawText(String.valueOf((int) Math.ceil(countdown)), LOGICAL_WIDTH / 2f, COUNTDOWN_Y, textPaint); // Game.countdownSecond()와 같은 계산
         textPaint.setColor(COLOR_HUD_TEXT);
     }
 

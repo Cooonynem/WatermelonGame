@@ -20,6 +20,7 @@ import java.util.Map;
  * - sfx_drop: 과일을 떨어뜨릴 때
  * - sfx_merge_01 ~ sfx_merge_10: k단계 과일 두 개가 합쳐질 때 (k = 1~10)
  * - sfx_watermelon: 수박 두 개가 합쳐져 사라질 때
+ * - sfx_warning: 게임 오버 카운트다운 숫자(3, 2, 1)가 바뀔 때마다
  * - sfx_gameover: 게임 오버
  * - sfx_newbest: 게임 오버이면서 신기록일 때 (sfx_gameover 대신 난다)
  * - sfx_click: 화면의 버튼을 누를 때
@@ -28,6 +29,7 @@ final class SoundPlayer {
 
     private static final String DROP = "sfx_drop";
     private static final String WATERMELON = "sfx_watermelon";
+    private static final String WARNING = "sfx_warning";
     private static final String GAME_OVER = "sfx_gameover";
     private static final String NEW_BEST = "sfx_newbest";
     private static final String CLICK = "sfx_click";
@@ -55,6 +57,7 @@ final class SoundPlayer {
             load(context, mergeName(level));
         }
         load(context, WATERMELON);
+        load(context, WARNING);
         load(context, GAME_OVER);
         load(context, NEW_BEST);
         load(context, CLICK);
@@ -85,6 +88,9 @@ final class SoundPlayer {
                 break;
             case WATERMELON_PAIR:
                 play(WATERMELON);
+                break;
+            case WARNING:
+                play(WARNING);
                 break;
             case GAME_OVER:
                 play(GAME_OVER);

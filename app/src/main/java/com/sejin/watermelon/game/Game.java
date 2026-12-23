@@ -50,6 +50,8 @@ public final class Game {
 
     /** 제한선 위에 과일이 연속으로 있었던 스텝 수. */
     private int overLimitSteps;
+    /** 마지막으로 경고음 사건을 남긴 카운트다운 숫자. 같은 숫자에서 두 번 울리지 않게 한다. */
+    private int lastWarningSecond;
     /** 게임 오버가 되면 true. 이후로는 게임이 진행되지 않는다. */
     private boolean over;
 
@@ -112,7 +114,20 @@ public final class Game {
         if (overLimitSteps >= Math.round(GAME_OVER_SECONDS / STEP_SECONDS)) {
             over = true;
             events.add(GameEvent.of(isNewBest() ? GameEvent.Type.GAME_OVER_NEW_BEST : GameEvent.Type.GAME_OVER));
+            return;
         }
+        // 화면의 카운트다운 숫자(3, 2, 1)가 바뀔 때마다 경고음 사건을 남긴다.
+        // 셈이 멈췄다가 다시 시작하면 3부터 다시 울린다.
+        int second = countdownSecond();
+        if (second > 0 && second != lastWarningSecond) {
+            events.add(GameEvent.of(GameEvent.Type.WARNING));
+        }
+        lastWarningSecond = second;
+    }
+
+    /** 화면에 보이는 카운트다운 숫자 (남은 초를 올림). 셈이 진행 중이 아니면 0. */
+    public int countdownSecond() {
+        return (int) Math.ceil(gameOverCountdown());
     }
 
     /**

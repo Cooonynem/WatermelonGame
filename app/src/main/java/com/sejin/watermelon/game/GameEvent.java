@@ -13,6 +13,8 @@ public final class GameEvent {
         MERGE,
         /** 수박 두 개가 합쳐져 사라짐. */
         WATERMELON_PAIR,
+        /** 게임 오버 카운트다운의 숫자(3, 2, 1)가 새로 나타남. 숫자마다 한 번씩 남는다. */
+        WARNING,
         /** 게임 오버 (신기록 아님). */
         GAME_OVER,
         /** 게임 오버, 그리고 신기록. */
