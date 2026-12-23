@@ -204,4 +204,28 @@ public final class GameConstants {
     };
     /** 회전을 확인하는 방향 표시선의 색. */
     public static final int COLOR_FRUIT_MARK = 0xCCFFFFFF;
+
+    // ===== 과일 이미지 (res/drawable-nodpi/fruit_01_cherry.png ~ fruit_11_watermelon.png) =====
+
+    /** 이미지 파일 이름의 과일 영어 이름. 1단계부터 11단계까지. */
+    public static final String[] FRUIT_IMAGE_NAMES = {
+            "cherry", "strawberry", "grape", "tangerine", "persimmon", "apple",
+            "pear", "peach", "pineapple", "melon", "watermelon",
+    };
+
+    /*
+     * 이미지 안에서 둥근 몸통(꼭지·잎 제외)의 지름과 중심. 이미지 한 변에 대한 비율(0~1)이다.
+     * 몸통이 충돌 원과 딱 맞게 이미지를 키우고 옮겨서 그린다. 꼭지·잎은 충돌 원 밖으로 나와서 보인다.
+     * tools/MeasureFruitImages.java로 잰 값이다. 이미지를 바꾸면 다시 재서 고친다.
+     * 화면에서 어긋나 보이는 과일은 이 값을 직접 조정한다 (지름을 줄이면 그림이 커진다).
+     */
+    public static final float[] FRUIT_IMAGE_BODY_SIZE = {
+            0.586f, 0.568f, 0.600f, 0.574f, 0.584f, 0.580f, 0.578f, 0.582f, 0.572f, 0.576f, 0.584f,
+    };
+    public static final float[] FRUIT_IMAGE_BODY_CENTER_X = {
+            0.502f, 0.501f, 0.505f, 0.502f, 0.501f, 0.501f, 0.502f, 0.500f, 0.501f, 0.501f, 0.501f,
+    };
+    public static final float[] FRUIT_IMAGE_BODY_CENTER_Y = {
+            0.482f, 0.511f, 0.515f, 0.494f, 0.483f, 0.483f, 0.486f, 0.480f, 0.499f, 0.493f, 0.483f,
+    };
 }

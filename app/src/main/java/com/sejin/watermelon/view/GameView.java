@@ -33,7 +33,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private boolean surfaceReady;
     private GameThread thread;
 
-    private final GameRenderer renderer = new GameRenderer();
+    private final GameRenderer renderer;
     private final Random random = new Random();
     private final SharedPreferences prefs;
 
@@ -81,6 +81,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         soundOn = prefs.getBoolean(KEY_SOUND_ON, true);
         game = new Game(random, prefs.getInt(KEY_BEST_SCORE, 0));
+        renderer = new GameRenderer(context.getResources(), context.getPackageName());
         getHolder().addCallback(this);
     }
 

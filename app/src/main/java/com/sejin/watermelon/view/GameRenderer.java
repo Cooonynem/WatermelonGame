@@ -2,6 +2,7 @@ package com.sejin.watermelon.view;
 
 import static com.sejin.watermelon.game.GameConstants.*;
 
+import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
@@ -20,8 +21,10 @@ final class GameRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final FruitImages images;
 
-    GameRenderer() {
+    GameRenderer(Resources resources, String packageName) {
+        images = new FruitImages(resources, packageName);
         paint.setStrokeCap(Paint.Cap.ROUND);
 
         guidePaint.setStyle(Paint.Style.STROKE);
@@ -92,8 +95,15 @@ final class GameRenderer {
         canvas.drawLine(x, top, x, CONTAINER_BOTTOM, guidePaint);
     }
 
-    /** 이미지가 없을 때: 단계별 색 원 + 중심에서 가장자리로 가는 방향 표시선 (회전 확인용). */
+    /**
+     * 과일 하나를 그린다. 이미지가 있으면 이미지를 돌려 그리고,
+     * 없으면 단계별 색 원 + 중심에서 가장자리로 가는 방향 표시선(회전 확인용)으로 그린다.
+     */
     private void drawFruit(Canvas canvas, int level, float x, float y, float r, float angle) {
+        if (images.has(level)) {
+            images.draw(canvas, level, x, y, r, angle);
+            return;
+        }
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(FRUIT_COLORS[level - 1]);
         canvas.drawCircle(x, y, r, paint);

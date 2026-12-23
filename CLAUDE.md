@@ -102,7 +102,7 @@
 - 과일 이미지, 효과음, 앱 아이콘은 사용자가 직접 넣는다. Claude Code는 이미지나 소리를 다운로드하거나 만들지 않는다.
 - 과일 이미지 파일명은 `res/drawable-nodpi/fruit_01_cherry.png` ~ `fruit_11_watermelon.png` 형식이다. 과일 영어 이름은 단계 순서대로 다음과 같다.
   - cherry, strawberry, grape, tangerine, persimmon, apple, pear, peach, pineapple, melon, watermelon
-- 이미지는 이미지 한 변을 충돌 원의 지름으로 그린다.
+- 이미지는 둥근 몸통(꼭지·잎 제외)이 충돌 원과 맞도록 키우고 옮겨서 그린다. 꼭지·잎은 충돌 원 밖으로 나와서 보인다. 몸통의 지름·중심은 `tools/MeasureFruitImages.java`로 재서 상수 클래스에 넣고, 이미지를 바꾸면 다시 잰다.
 - 이미지가 없으면 단계별 색 원 + 방향 표시선으로 그린다. 회전을 확인하기 위한 선이다. 이미지가 없어도 빌드와 실행이 되어야 한다.
 
 ## 작업 방식
