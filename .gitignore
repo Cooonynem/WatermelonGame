@@ -13,6 +13,3 @@
 .externalNativeBuild
 .cxx
 local.properties
-
-# 보고서용 구현 노트 정리본 (로컬에만 둔다)
-/docs/구현노트.md
