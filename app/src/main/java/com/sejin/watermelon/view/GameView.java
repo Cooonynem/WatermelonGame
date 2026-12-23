@@ -34,6 +34,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private GameThread thread;
 
     private final GameRenderer renderer;
+    private final SoundPlayer sounds;
     private final Random random = new Random();
     private final SharedPreferences prefs;
 
@@ -82,6 +83,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         soundOn = prefs.getBoolean(KEY_SOUND_ON, true);
         game = new Game(random, prefs.getInt(KEY_BEST_SCORE, 0));
         renderer = new GameRenderer(context.getResources(), context.getPackageName());
+        sounds = new SoundPlayer(context);
         getHolder().addCallback(this);
     }
 
@@ -296,6 +298,17 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (!wasOver && game.isOver()) {
             saveBestScore();
         }
+        // 이번 스텝과 직전 입력 처리(투하)에서 생긴 사건의 효과음을 낸다. 효과음이 꺼져 있으면 버리기만 한다.
+        game.pollEvents(event -> {
+            if (soundOn) {
+                sounds.play(event);
+            }
+        });
+    }
+
+    /** Activity의 onDestroy에서 부른다. 이때는 게임 스레드가 이미 끝나 있다. */
+    public void release() {
+        sounds.release();
     }
 
     /** 한 프레임을 그린다. 게임 스레드에서 불린다. */

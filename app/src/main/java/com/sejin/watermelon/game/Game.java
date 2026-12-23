@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * 게임 한 판의 상태와 규칙. android.* 없이 순수 Java로 작성해 JUnit으로 테스트한다.
@@ -30,6 +31,9 @@ public final class Game {
     /** 합체 처리용 임시 목록. 매 스텝 새로 만들지 않고 비워서 다시 쓴다. */
     private final List<Fruit[]> mergePairs = new ArrayList<>();
     private final Set<Fruit> merging = new HashSet<>();
+
+    /** 아직 꺼내 가지 않은 사건들 (효과음용). pollEvents()로 꺼낸다. */
+    private final List<GameEvent> events = new ArrayList<>();
 
     /** 들고 있는 과일의 단계. 투하 직후 쿨다운 동안은 0(들고 있지 않음). 물리 계산에는 넣지 않는다. */
     private int heldLevel;
@@ -107,6 +111,7 @@ public final class Game {
         overLimitSteps = anyOverLimit ? overLimitSteps + 1 : 0;
         if (overLimitSteps >= Math.round(GAME_OVER_SECONDS / STEP_SECONDS)) {
             over = true;
+            events.add(GameEvent.GAME_OVER);
         }
     }
 
@@ -143,6 +148,7 @@ public final class Game {
             removeFruit(a);
             removeFruit(b);
             score += WATERMELON_PAIR_SCORE;
+            events.add(GameEvent.WATERMELON_PAIR);
             return;
         }
         // 몸체를 지우기 전에 느린 과일의 위치와 속도를 읽어 둔다.
@@ -160,6 +166,7 @@ public final class Game {
         Fruit merged = spawnFruit(level + 1, x, y);
         merged.body.setVelocity(vx, vy, spin);
         score += mergeScore(level);
+        events.add(GameEvent.MERGE);
     }
 
     /** 들고 있는 과일을 가로 위치 x로 옮긴다. 과일이 벽을 뚫지 않게 범위를 제한한다. */
@@ -175,6 +182,7 @@ public final class Game {
         }
         Fruit dropped = spawnFruit(heldLevel, holdX, HOLD_Y);
         dropped.graceSteps = Math.round(DROP_GRACE_SECONDS / STEP_SECONDS);
+        events.add(GameEvent.DROP);
         heldLevel = 0;
         cooldownSteps = Math.round(DROP_COOLDOWN_SECONDS / STEP_SECONDS);
     }
@@ -253,6 +261,14 @@ public final class Game {
     /** 이번 판 점수가 저장되어 있던 최고점수를 넘었으면 true. 게임 오버 창의 "New Best!"에 쓴다. */
     public boolean isNewBest() {
         return score > previousBest;
+    }
+
+    /** 쌓인 사건을 순서대로 꺼내 넘겨 주고 비운다. 게임 스레드에서 매 프레임 부른다. */
+    public void pollEvents(Consumer<GameEvent> consumer) {
+        for (GameEvent event : events) {
+            consumer.accept(event);
+        }
+        events.clear();
     }
 
     public boolean isOver() {

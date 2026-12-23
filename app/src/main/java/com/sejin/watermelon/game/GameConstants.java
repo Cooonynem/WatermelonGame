@@ -99,6 +99,13 @@ public final class GameConstants {
     public static final float GAME_OVER_NEW_BEST_TEXT_SIZE = 52f;
     public static final float GAME_OVER_BUTTON_TOP = 950f;
 
+    // ===== 효과음 (res/raw/sfx_drop, sfx_merge, sfx_watermelon, sfx_game_over) =====
+
+    /** 효과음 크기 (0~1). */
+    public static final float SOUND_VOLUME = 1f;
+    /** 동시에 낼 수 있는 효과음 수. 연쇄 합체로 소리가 겹칠 수 있다. */
+    public static final int SOUND_MAX_STREAMS = 6;
+
     /** 낙하 가이드선 (세로 점선). */
     public static final float GUIDE_LINE_WIDTH = 4f;
     public static final float GUIDE_DASH_LENGTH = 16f;

@@ -7,6 +7,10 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
 public class GameTest {
@@ -297,6 +301,46 @@ public class GameTest {
         mergeTwoCherries(withBest);
         assertEquals(100, withBest.bestScore());
         assertFalse(withBest.isNewBest());
+    }
+
+    @Test
+    public void 투하와_합체는_효과음용_사건을_남기고_꺼내면_비워진다() {
+        game.drop();
+        assertEquals(Arrays.asList(GameEvent.DROP), pollEvents(game));
+        assertEquals("한 번 꺼낸 사건은 다시 나오지 않는다", Arrays.asList(), pollEvents(game));
+
+        Game merging = new Game(new Random(42));
+        mergeTwoCherries(merging);
+        assertEquals(Arrays.asList(GameEvent.MERGE), pollEvents(merging));
+    }
+
+    @Test
+    public void 수박_두_개와_게임_오버도_사건을_남긴다() {
+        float r = fruitRadius(FRUIT_LEVEL_COUNT);
+        float y = CONTAINER_BOTTOM - r;
+        game.spawnFruit(FRUIT_LEVEL_COUNT, CONTAINER_LEFT + r, y);
+        game.spawnFruit(FRUIT_LEVEL_COUNT, CONTAINER_LEFT + 3 * r - 1f, y);
+        game.step();
+        assertEquals(Arrays.asList(GameEvent.WATERMELON_PAIR), pollEvents(game));
+
+        Random random = new Random(3);
+        List<GameEvent> all = new ArrayList<>();
+        while (!game.isOver()) {
+            if (game.hasHeldFruit()) {
+                game.moveHeld(CONTAINER_LEFT + random.nextFloat() * (CONTAINER_RIGHT - CONTAINER_LEFT));
+                game.drop();
+            }
+            game.step();
+            all.addAll(pollEvents(game));
+        }
+        assertEquals(GameEvent.GAME_OVER, all.get(all.size() - 1));
+        assertEquals("게임 오버는 한 번만", 1, Collections.frequency(all, GameEvent.GAME_OVER));
+    }
+
+    private static List<GameEvent> pollEvents(Game target) {
+        List<GameEvent> events = new ArrayList<>();
+        target.pollEvents(events::add);
+        return events;
     }
 
     private static void mergeTwoCherries(Game target) {
