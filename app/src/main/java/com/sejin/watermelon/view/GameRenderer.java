@@ -12,6 +12,10 @@ import android.graphics.Typeface;
 import com.sejin.watermelon.game.Fruit;
 import com.sejin.watermelon.game.Game;
 import com.sejin.watermelon.game.Viewport;
+import com.sejin.watermelon.ranking.RankingController;
+import com.sejin.watermelon.ranking.RankingEntry;
+
+import java.util.List;
 
 /** 게임 화면을 그린다. 캔버스에 배율을 걸어 두므로 그리는 코드는 논리 좌표만 쓴다. */
 final class GameRenderer {
@@ -39,7 +43,8 @@ final class GameRenderer {
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
     }
 
-    void draw(Canvas canvas, Viewport viewport, Game game, boolean paused, boolean helpOpen, boolean soundOn) {
+    void draw(Canvas canvas, Viewport viewport, Game game, boolean paused, boolean helpOpen, boolean soundOn,
+              RankingController ranking) {
         canvas.drawColor(COLOR_OUTSIDE);
 
         canvas.save();
@@ -68,8 +73,11 @@ final class GameRenderer {
             drawCountdown(canvas, countdown);
         }
         drawHud(canvas, game);
-        if (game.isOver()) {
-            drawGameOver(canvas, game);
+        // 랭킹 창은 게임 오버 창이나 일시정지 창 위에서 열리고, 그 창 대신 그린다.
+        if (ranking.isBoardOpen()) {
+            drawRankingBoard(canvas, ranking);
+        } else if (game.isOver()) {
+            drawGameOver(canvas, game, ranking);
         } else if (helpOpen) {
             drawHelp(canvas);
         } else if (paused) {
@@ -282,7 +290,7 @@ final class GameRenderer {
         textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
         canvas.drawText("일시정지", LOGICAL_WIDTH / 2f, PauseMenu.TITLE_Y, textPaint);
 
-        String[] labels = {"계속하기", "재시작", soundOn ? "효과음 켜짐" : "효과음 꺼짐", "게임 종료"};
+        String[] labels = {"계속하기", "재시작", "랭킹", soundOn ? "효과음 켜짐" : "효과음 꺼짐", "게임 종료"};
         textPaint.setColor(COLOR_MENU_BUTTON_TEXT);
         textPaint.setTextSize(MENU_BUTTON_TEXT_SIZE);
         for (int i = 0; i < PauseMenu.BUTTON_COUNT; i++) {
@@ -298,8 +306,11 @@ final class GameRenderer {
         textPaint.setColor(COLOR_HUD_TEXT);
     }
 
-    /** 게임 화면을 어둡게 덮고 점수, 최고점수, 신기록이면 "New Best!", 다시하기 버튼을 그린다. */
-    private void drawGameOver(Canvas canvas, Game game) {
+    /**
+     * 게임 화면을 어둡게 덮고 점수, 최고점수, 신기록이면 "New Best!",
+     * 다시하기·랭킹 등록·랭킹 버튼과 랭킹 안내 문구를 그린다.
+     */
+    private void drawGameOver(Canvas canvas, Game game, RankingController ranking) {
         fillRect(canvas, COLOR_DIM, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
         float centerX = LOGICAL_WIDTH / 2f;
 
@@ -317,15 +328,96 @@ final class GameRenderer {
             canvas.drawText("New Best!", centerX, GAME_OVER_NEW_BEST_Y, textPaint);
         }
 
+        drawButton(canvas, "다시하기", GameOverPanel.LEFT, GameOverPanel.buttonTop(GameOverPanel.RESTART),
+                GameOverPanel.RIGHT, true);
+        drawButton(canvas, submitLabel(ranking.submitState()), GameOverPanel.LEFT,
+                GameOverPanel.buttonTop(GameOverPanel.SUBMIT), GameOverPanel.RIGHT, ranking.canSubmit());
+        drawButton(canvas, "랭킹", GameOverPanel.LEFT, GameOverPanel.buttonTop(GameOverPanel.RANKING),
+                GameOverPanel.RIGHT, true);
+
+        String message = ranking.submitMessage();
+        if (message != null) {
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setColor(COLOR_MENU_TITLE);
+            textPaint.setTextSize(GAME_OVER_MESSAGE_TEXT_SIZE);
+            canvas.drawText(message, centerX, GAME_OVER_MESSAGE_Y, textPaint);
+        }
+        textPaint.setColor(COLOR_HUD_TEXT);
+    }
+
+    /** "랭킹 등록" 버튼의 글자. 등록 중이거나 끝나면 글자가 바뀌고 버튼이 꺼진다. */
+    private static String submitLabel(RankingController.SubmitState state) {
+        switch (state) {
+            case SUBMITTING:
+                return "등록 중…";
+            case DONE:
+                return "등록 완료";
+            default:
+                return "랭킹 등록";
+        }
+    }
+
+    /** 창의 버튼 하나. 누를 수 없는 버튼(enabled = false)은 흐리게 그린다. */
+    private void drawButton(Canvas canvas, String label, float left, float top, float right, boolean enabled) {
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(COLOR_MENU_BUTTON);
-        canvas.drawRoundRect(GameOverPanel.LEFT, GameOverPanel.TOP,
-                GameOverPanel.RIGHT, GameOverPanel.BOTTOM, 24f, 24f, paint);
+        paint.setColor(enabled ? COLOR_MENU_BUTTON : COLOR_MENU_BUTTON_DISABLED);
+        canvas.drawRoundRect(left, top, right, top + MENU_BUTTON_HEIGHT, 24f, 24f, paint);
+        textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setColor(COLOR_MENU_BUTTON_TEXT);
         textPaint.setTextSize(MENU_BUTTON_TEXT_SIZE);
-        float baseline = GameOverPanel.TOP + MENU_BUTTON_HEIGHT / 2f + MENU_BUTTON_TEXT_SIZE / 3f;
-        canvas.drawText("다시하기", centerX, baseline, textPaint);
+        // 글자 높이의 약 1/3만큼 내리면 세로 가운데에 온다.
+        float baseline = top + MENU_BUTTON_HEIGHT / 2f + MENU_BUTTON_TEXT_SIZE / 3f;
+        canvas.drawText(label, (left + right) / 2f, baseline, textPaint);
+    }
+
+    /**
+     * 게임 화면을 어둡게 덮고 랭킹 창을 그린다: 제목, 상위 20개 기록(순위, 닉네임, 점수) 또는 안내 문구, 닫기 버튼.
+     */
+    private void drawRankingBoard(Canvas canvas, RankingController ranking) {
+        fillRect(canvas, COLOR_DIM, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        float centerX = LOGICAL_WIDTH / 2f;
+
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setColor(COLOR_MENU_TITLE);
+        textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
+        canvas.drawText("랭킹", centerX, RANKING_TITLE_Y, textPaint);
+
+        String message = boardMessage(ranking);
+        if (message != null) {
+            textPaint.setTextSize(RANKING_TEXT_SIZE);
+            canvas.drawText(message, centerX, RANKING_MESSAGE_Y, textPaint);
+        } else {
+            List<RankingEntry> entries = ranking.entries();
+            textPaint.setTextSize(RANKING_TEXT_SIZE);
+            for (int i = 0; i < entries.size(); i++) {
+                RankingEntry entry = entries.get(i);
+                float y = RANKING_FIRST_ROW_Y + i * RANKING_ROW_HEIGHT;
+                textPaint.setColor(i < 3 ? COLOR_RANKING_TOP3 : COLOR_MENU_TITLE);
+                textPaint.setTextAlign(Paint.Align.RIGHT);
+                canvas.drawText((i + 1) + "위", RANKING_RANK_RIGHT_X, y, textPaint);
+                textPaint.setTextAlign(Paint.Align.LEFT);
+                canvas.drawText(entry.nickname, RANKING_NAME_X, y, textPaint);
+                textPaint.setTextAlign(Paint.Align.RIGHT);
+                canvas.drawText(String.valueOf(entry.score), RANKING_SCORE_RIGHT_X, y, textPaint);
+            }
+        }
+
+        drawButton(canvas, "닫기", RankingPanel.LEFT, RankingPanel.TOP, RankingPanel.RIGHT, true);
         textPaint.setColor(COLOR_HUD_TEXT);
+    }
+
+    /** 기록 대신 보여줄 안내 문구. 기록을 보여줄 때는 null. */
+    private static String boardMessage(RankingController ranking) {
+        switch (ranking.boardState()) {
+            case LOADING:
+                return "불러오는 중…";
+            case OFFLINE:
+                return "오프라인이라 랭킹을 볼 수 없어요";
+            case FAILED:
+                return "랭킹을 불러오지 못했어요";
+            default:
+                return ranking.entries().isEmpty() ? "아직 등록된 기록이 없어요" : null;
+        }
     }
 
     private void fillRect(Canvas canvas, int color,

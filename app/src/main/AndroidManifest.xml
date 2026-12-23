@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 온라인 랭킹: 인터넷 사용, 등록·보기 전에 네트워크 연결 확인. 둘 다 일반 권한이라 실행 중에 묻지 않는다. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- appCategory=game: Android 16 이상의 대화면 기기(Tab S10 Ultra)는 세로 고정을 무시하는데, 게임은 예외다. -->
     <application
         android:allowBackup="true"

@@ -63,19 +63,20 @@
     - [x] Firebase 프로젝트 생성 (Google 애널리틱스는 꺼도 된다)
     - [x] Android 앱 등록 (패키지명 `com.sejin.watermelon`)
     - [x] `google-services.json` 다운로드 → `app/` 폴더에 넣기
-    - [ ] Firestore 데이터베이스를 **production mode**로 생성 (test mode 사용 안 함)
-    - [ ] 아래 구현 노트의 보안 규칙을 콘솔 Firestore → 규칙에 붙여넣고 게시
+    - [x] Firestore 데이터베이스를 **production mode**로 생성 (test mode 사용 안 함)
+    - [x] 아래 구현 노트의 보안 규칙을 콘솔 Firestore → 규칙에 붙여넣고 게시
   - 구현 (Claude Code)
-    - [ ] Gradle: Firebase BoM, `firebase-firestore`, `google-services` 플러그인 추가. 매니페스트에 `INTERNET`, `ACCESS_NETWORK_STATE`
-    - [ ] 랭킹 인터페이스(순수 Java)와 가짜 구현으로 JUnit 테스트 (닉네임 검사 1~10자, 한 판에 한 번만 등록, 오프라인 처리)
-    - [ ] Firestore 구현 (별도 패키지): 등록(새 문서 추가), 상위 20개 조회
-    - [ ] 게임 오버 창: "랭킹 등록" 버튼 → 닉네임 입력 창 (마지막 닉네임 기본값) → 등록, 등록 후 버튼 비활성화
-    - [ ] 게임 오버 창·일시정지 창: "랭킹" 버튼 → 상위 20개 창 (순위, 닉네임, 점수)
-    - [ ] 등록·보기 전에 네트워크 확인, 오프라인이면 안내 ("오프라인이라 등록할 수 없어요")
+    - [x] Gradle: Firebase BoM, `firebase-firestore`, `google-services` 플러그인 추가. 매니페스트에 `INTERNET`, `ACCESS_NETWORK_STATE`
+    - [x] 랭킹 인터페이스(순수 Java)와 가짜 구현으로 JUnit 테스트 (닉네임 검사 1~10자, 한 판에 한 번만 등록, 오프라인 처리)
+    - [x] Firestore 구현 (별도 패키지): 등록(새 문서 추가), 상위 20개 조회
+    - [x] 게임 오버 창: "랭킹 등록" 버튼 → 닉네임 입력 창 (마지막 닉네임 기본값) → 등록, 등록 후 버튼 비활성화
+    - [x] 게임 오버 창·일시정지 창: "랭킹" 버튼 → 상위 20개 창 (순위, 닉네임, 점수)
+    - [x] 등록·보기 전에 네트워크 확인, 오프라인이면 안내 ("오프라인이라 등록할 수 없어요")
   - 사용자 확인
     - [ ] 비행기 모드에서 앱 실행·플레이·최고점수가 정상이고, 등록·보기에서 오프라인 안내가 뜬다
     - [ ] 온라인에서 두 기기로 각각 등록한 뒤 순위가 맞게 보인다
     - [ ] 한 판에 두 번 등록이 안 된다
+    - [ ] 한글 10자 닉네임이 등록된다 (보안 규칙의 글자 수 세는 방식이 앱과 같은지 확인)
 
 ## 7. 마무리
 
@@ -211,17 +212,54 @@
 - 내용(`HelpPanel.PARAGRAPHS`)은 사용자가 쓴 문구다: 목표, 조작, 합체, 수박 + 수박, 빨간 선 주의. 줄은 화면 폭에 맞게 미리 나눠 두었다.
 - 일시정지 버튼과 도움말 버튼은 같은 방식으로 처리한다: 버튼 위에서 누르고 그 버튼 위에서 뗐을 때만 실행하고, 그 터치로는 과일을 움직이지 않는다.
 
-### 온라인 랭킹 (설계, 아직 구현 전)
+### 온라인 랭킹
 
-- 로그인 없는 오락실 방식: 등록할 때마다 닉네임을 입력한다. 같은 사람이 여러 번 등록해도 되고, 점수 조작 방지나 닉네임 필터링은 하지 않는다.
-- **게임은 Firebase 없이도 완전히 동작한다.** 랭킹은 버튼을 눌렀을 때만 네트워크를 쓴다. 앱 시작, 플레이, 최고점수 저장(`SharedPreferences`)은 Firebase를 기다리지 않는다.
-- 구조: 게임 쪽은 랭킹 인터페이스(순수 Java)만 안다. Firestore 코드는 별도 패키지에 모은다. JUnit에서는 가짜 구현을 넣어서 테스트한다 (JBox2D를 `physics` 패키지에 모은 것과 같은 이유).
-- 등록 전에 네트워크 상태를 확인한다. Firestore는 오프라인 쓰기를 대기열에 넣고 성공 콜백을 바로 주지 않아서, 확인 없이 쓰면 "등록 중"에서 멈춘 것처럼 보이기 때문이다.
-- `createdAt`은 기기 시계가 아니라 서버 시각(`FieldValue.serverTimestamp()`)을 넣는다. 보안 규칙이 이것을 확인한다.
+- 로그인 없는 오락실 방식이다. 등록할 때마다 닉네임을 입력하고, 같은 사람이 여러 번 등록해도 된다. 점수 조작 방지와 닉네임 필터링은 하지 않는다.
+- **게임은 Firebase 없이도 완전히 동작한다.**
+  - 랭킹은 버튼을 눌렀을 때만 네트워크를 쓴다.
+  - 앱 시작, 플레이, 최고점수 저장(`SharedPreferences`)은 Firebase를 기다리지 않는다.
+  - `FirebaseFirestore.getInstance()`도 처음 등록하거나 볼 때 부른다. Firebase를 쓸 수 없으면 랭킹만 실패로 처리한다.
+- **구조** (JBox2D를 `physics` 패키지에 모은 것과 같은 이유)
+  - `ranking` 패키지 (순수 Java)
+    - `RankingService`: 저장소 인터페이스. 온라인 확인, 등록, 상위 N개 조회.
+    - `RankingController`: 등록 상태(READY → ASKING_NICKNAME → SUBMITTING → DONE)와 랭킹 창 상태(LOADING, LOADED, OFFLINE, FAILED)를 관리한다.
+    - `Nickname`: 닉네임 검사.
+    - `RankingControllerTest`(14개)는 가짜 저장소 `FakeRankingService`로 테스트한다.
+  - `firebase` 패키지: `FirestoreRankingService`만 있다. Firebase를 쓰는 코드는 여기에만 있다.
+  - 화면(`view` 패키지)은 `RankingController`의 상태를 보고 버튼, 안내 문구, 랭킹 창을 그린다.
+- **스레드**
+  - Firestore 결과는 원래 UI 스레드로 온다. 그래서 결과를 `GameView.pendingTasks` 큐에 넣고, 게임 스레드가 입력과 함께 꺼내 실행하게 했다 (`addOnSuccessListener(executor, ...)`).
+  - 닉네임 입력 창의 결과도 같은 큐로 넘긴다. 랭킹 상태는 게임 스레드에서만 바뀌므로 잠금이 필요 없다.
+- **등록**
+  - 게임 오버 창의 "랭킹 등록" → 네트워크 확인 → 닉네임 입력 창 → 등록 → 버튼이 "등록 중…", 그다음 "등록 완료"(꺼짐)로 바뀐다.
+  - 실패하면 다시 누를 수 있다. 등록된 것이 없으므로 한 판 한 번 규칙에 걸리지 않는다.
+  - 새 판(다시하기, 재시작)을 시작하면 다시 등록할 수 있다.
+  - 등록 전에 네트워크를 확인한다. Firestore는 오프라인 쓰기를 대기열에 넣고 성공을 바로 알려주지 않아서, 확인 없이 쓰면 "등록 중"에서 멈춘 것처럼 보이기 때문이다.
+    - `ConnectivityManager`로 인터넷 연결이 있고 실제로 인터넷에 닿는 것이 확인된(VALIDATED) 네트워크가 있는지 본다.
+    - 입력 창이 떠 있는 동안 연결이 끊길 수 있어서, 보내기 직전에 한 번 더 확인한다.
+- **닉네임 입력 창**
+  - 한글 입력(키보드)이 필요해서 캔버스에 그리지 않고 Android 기본 대화상자(`AlertDialog` + `EditText`)를 쓴다.
+  - 마지막으로 등록한 닉네임이 기본값으로 채워진다.
+  - 앞뒤 공백을 뺀 1~10자가 아니면 창을 닫지 않고 오류를 보여준다. 글자 수는 코드 포인트로 센다 (한글 한 글자 = 1자).
+- **보기**
+  - 게임 오버 창과 일시정지 창의 "랭킹" 버튼으로 연다. 상위 20개를 점수 높은 순으로 보여준다 (1~3위는 노란색).
+  - 기기에 남은 예전 결과가 아니라 서버 결과만 받는다 (`Source.SERVER`).
+  - 오프라인, 불러오는 중, 실패, 기록 없음은 안내 문구로 보여준다.
+  - 닫기 버튼이나 뒤로 가기로 닫으면 원래 창으로 돌아간다.
+  - 점수가 같은 기록의 순서는 정하지 않았다. 동점 순서까지 정하려면 Firestore 복합 색인이 필요해서 단순하게 두었다.
+- **앱이 보내는 데이터와 게시한 규칙 비교**
 
-#### Firestore 보안 규칙 (콘솔 → Firestore Database → 규칙에 붙여넣기)
+| 규칙 | 앱이 보내는 값 |
+|---|---|
+| 필드는 `nickname`, `score`, `createdAt` 3개만, 3개 모두 있어야 함 | 이 3개만 담은 `Map`을 `add()`한다 |
+| `score is int`, 0 이상, 100000 이하 | `(long) score`를 보낸다 (Firestore 정수). 점수는 0부터 늘기만 한다. 100000을 넘으면 앱이 보내지 않고 "점수가 너무 커서 등록할 수 없어요"를 보여준다 (`RANKING_MAX_SCORE`) |
+| `nickname is string`, 1~10자 | `Nickname.normalize()`로 앞뒤 공백을 빼고 1~10자인지 확인한 문자열 (`NICKNAME_MAX_LENGTH`) |
+| `createdAt is timestamp` | `FieldValue.serverTimestamp()` (서버가 저장하는 순간의 시각, timestamp 타입) |
+| 수정·삭제 금지 | 앱은 `add()`(새 문서 추가)만 쓴다 |
 
-읽기는 누구나, `rankings`에 새 문서 만들기만 허용한다. 수정·삭제는 막는다. 여기 적지 않은 다른 컬렉션은 모두 막힌다.
+#### Firestore 보안 규칙 (사용자가 콘솔에 게시한 규칙)
+
+읽기는 누구나, `rankings`에 새 문서 만들기만 허용한다. 수정·삭제는 막는다. 여기 적지 않은 다른 컬렉션은 모두 막힌다. 처음 초안에서 바뀐 점: 점수 상한 100000이 추가되었고, `createdAt`은 서버 시각과 같은지 대신 timestamp 타입인지만 확인한다.
 
 ```
 rules_version = '2';
@@ -229,14 +267,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /rankings/{docId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['nickname', 'score', 'createdAt'])
-                    && request.resource.data.keys().hasAll(['nickname', 'score', 'createdAt'])
-                    && request.resource.data.nickname is string
-                    && request.resource.data.nickname.size() >= 1
-                    && request.resource.data.nickname.size() <= 10
-                    && request.resource.data.score is int
-                    && request.resource.data.score >= 0
-                    && request.resource.data.createdAt == request.time;
+      allow create: if
+           request.resource.data.keys().hasOnly(['nickname', 'score', 'createdAt'])
+        && request.resource.data.keys().hasAll(['nickname', 'score', 'createdAt'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 100000
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 10
+        && request.resource.data.createdAt is timestamp;
       allow update, delete: if false;
     }
   }

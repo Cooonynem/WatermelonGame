@@ -116,7 +116,35 @@ public final class GameConstants {
     public static final float GAME_OVER_BEST_TEXT_SIZE = 40f;
     public static final float GAME_OVER_NEW_BEST_Y = 870f;
     public static final float GAME_OVER_NEW_BEST_TEXT_SIZE = 52f;
+    /** 첫 버튼(다시하기)의 윗변. 그 아래로 랭킹 등록, 랭킹 버튼이 MENU_BUTTON_GAP 간격으로 이어진다. */
     public static final float GAME_OVER_BUTTON_TOP = 950f;
+    /** 버튼 아래 안내 문구 (예: "오프라인이라 등록할 수 없어요"). */
+    public static final float GAME_OVER_MESSAGE_Y = 1420f;
+    public static final float GAME_OVER_MESSAGE_TEXT_SIZE = 36f;
+
+    // ===== 랭킹 창 (y는 글자 기준선, 버튼은 윗변) =====
+
+    public static final float RANKING_TITLE_Y = 260f;
+    /** 1위 줄의 기준선. 아래로 RANKING_ROW_HEIGHT씩 20줄. */
+    public static final float RANKING_FIRST_ROW_Y = 370f;
+    public static final float RANKING_ROW_HEIGHT = 50f;
+    public static final float RANKING_TEXT_SIZE = 38f;
+    /** 순위(오른쪽 정렬), 닉네임(왼쪽 정렬), 점수(오른쪽 정렬)의 x. */
+    public static final float RANKING_RANK_RIGHT_X = 230f;
+    public static final float RANKING_NAME_X = 270f;
+    public static final float RANKING_SCORE_RIGHT_X = 750f;
+    /** 불러오는 중, 오프라인 등의 안내 문구. */
+    public static final float RANKING_MESSAGE_Y = 760f;
+    public static final float RANKING_BUTTON_TOP = 1400f;
+
+    // ===== 온라인 랭킹 =====
+
+    /** 닉네임 최대 글자 수. Firestore 보안 규칙(nickname.size() <= 10)과 같아야 한다. */
+    public static final int NICKNAME_MAX_LENGTH = 10;
+    /** 등록할 수 있는 최대 점수. Firestore 보안 규칙(score <= 100000)과 같아야 한다. */
+    public static final int RANKING_MAX_SCORE = 100000;
+    /** 랭킹 창에 보여주는 기록 수. */
+    public static final int RANKING_TOP_COUNT = 20;
 
     // ===== 효과음 (res/raw/ 의 파일 이름은 SoundPlayer 참고) =====
 
@@ -230,6 +258,10 @@ public final class GameConstants {
     public static final int COLOR_MENU_BUTTON_TEXT = 0xFF5A3E2B;
     /** 게임 오버 창의 "New Best!" 글자. */
     public static final int COLOR_NEW_BEST = 0xFFFFD54F;
+    /** 누를 수 없는 버튼 (등록 완료, 등록 중). */
+    public static final int COLOR_MENU_BUTTON_DISABLED = 0x80FFF3D6;
+    /** 랭킹 창의 1~3위 글자. */
+    public static final int COLOR_RANKING_TOP3 = 0xFFFFD54F;
 
     /** 이미지가 없을 때 과일을 그리는 색. 1단계(체리)부터 11단계(수박)까지. */
     public static final int[] FRUIT_COLORS = {

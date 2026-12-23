@@ -13,6 +13,8 @@ import android.view.SurfaceView;
 
 import com.sejin.watermelon.game.Game;
 import com.sejin.watermelon.game.Viewport;
+import com.sejin.watermelon.firebase.FirestoreRankingService;
+import com.sejin.watermelon.ranking.RankingController;
 
 import java.util.Queue;
 import java.util.Random;
@@ -30,6 +32,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private static final String KEY_BEST_SCORE = "best_score";
     /** 도움말을 한 번이라도 닫았으면 true. 처음 앱을 켰을 때만 도움말을 자동으로 띄운다. */
     private static final String KEY_HELP_SHOWN = "help_shown";
+    /** 마지막으로 등록한 닉네임. 다음 닉네임 입력 창의 기본값으로 채운다. */
+    private static final String KEY_LAST_NICKNAME = "last_nickname";
 
     private boolean activityResumed;
     private boolean surfaceReady;
@@ -53,6 +57,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private boolean touchStartedOnHudButton;
     /** 지금 누르고 있는 손가락이 일시정지 창에서 시작했으면 true. 창이 뜨기 전에 누른 손을 떼도 메뉴가 눌리지 않게 한다. */
     private boolean touchStartedInMenu;
+    /** 온라인 랭킹의 등록·보기 상태. 랭킹 결과도 게임 스레드에서 반영되므로 이 필드들과 같은 스레드에서만 만진다. */
+    private final RankingController ranking;
 
     /** UI 스레드에서 들어온 입력 하나. */
     private static final class Input {
@@ -78,6 +84,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     /** UI 스레드가 넣고 게임 스레드가 꺼내는 입력. 게임 상태는 게임 스레드만 만지므로 잠금이 필요 없다. */
     private final Queue<Input> pendingInputs = new ConcurrentLinkedQueue<>();
 
+    /**
+     * 다른 스레드(Firestore 결과, 닉네임 입력 창)에서 넘어온 할 일. 게임 스레드가 입력과 함께 꺼내 실행한다.
+     * 랭킹 상태를 게임 스레드에서만 바꾸기 위해서다.
+     */
+    private final Queue<Runnable> pendingTasks = new ConcurrentLinkedQueue<>();
+
     /** UI 스레드에서 바꾸고 게임 스레드에서 읽는다. */
     private volatile Viewport viewport;
 
@@ -89,6 +101,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         helpOpen = !prefs.getBoolean(KEY_HELP_SHOWN, false);
         renderer = new GameRenderer(context.getResources(), context.getPackageName());
         sounds = new SoundPlayer(context);
+        // Firebase는 랭킹 버튼을 누를 때 처음 쓴다. 여기서는 연결하지 않으므로 앱 시작이 네트워크를 기다리지 않는다.
+        ranking = new RankingController(new FirestoreRankingService(context, pendingTasks::add));
         getHolder().addCallback(this);
     }
 
@@ -100,11 +114,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         prefs.edit().putInt(KEY_BEST_SCORE, game.bestScore()).apply();
     }
 
-    /** 새 판을 시작한다. 지금 판의 최고점수를 먼저 저장하고, 새 판에 넘겨준다. */
+    /** 새 판을 시작한다. 지금 판의 최고점수를 먼저 저장하고, 새 판에 넘겨준다. 새 판에서는 다시 랭킹에 등록할 수 있다. */
     private void restart() {
         saveBestScore();
         game = new Game(random, game.bestScore());
         paused = false;
+        ranking.resetForNewGame();
     }
 
     /** Activity의 onResume에서 부른다. */
@@ -192,9 +207,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     /** 쌓인 입력을 처리한다. 게임 스레드가 매 프레임 스텝보다 먼저 부른다. */
     void processInput() {
+        // 랭킹 결과, 닉네임 입력 결과처럼 다른 스레드에서 넘어온 일을 먼저 처리한다.
+        Runnable task;
+        while ((task = pendingTasks.poll()) != null) {
+            task.run();
+        }
+
         Input input;
         while ((input = pendingInputs.poll()) != null) {
             // 게임 오버 창이나 도움말 창이 떠 있을 때는 게임이 이미 멈춰 있으므로 일시정지를 걸지 않는다.
+            // 랭킹 창은 게임 오버 창이나 일시정지 창에서만 열리므로 이때도 게임은 멈춰 있다.
             switch (input.type) {
                 case Input.APP_PAUSED:
                     if (!game.isOver() && !helpOpen) {
@@ -202,14 +224,18 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                     }
                     break;
                 case Input.BACK:
-                    if (helpOpen) {
+                    if (ranking.isBoardOpen()) {
+                        ranking.closeBoard();
+                    } else if (helpOpen) {
                         closeHelp();
                     } else if (!game.isOver()) {
                         paused = !paused;
                     }
                     break;
                 default:
-                    if (game.isOver()) {
+                    if (ranking.isBoardOpen()) {
+                        handleBoardTouch(input);
+                    } else if (game.isOver()) {
                         handleGameOverTouch(input);
                     } else if (helpOpen) {
                         handleHelpTouch(input);
@@ -268,11 +294,60 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         return true;
     }
 
-    /** 게임 오버 중 터치: 다시하기 버튼을 누르고 떼면 새 판을 시작한다. */
+    /** 게임 오버 중 터치: 다시하기, 랭킹 등록, 랭킹 버튼. */
     private void handleGameOverTouch(Input input) {
-        if (isTapInWindow(input) && GameOverPanel.isOnRestartButton(input.x, input.y)) {
+        if (!isTapInWindow(input)) {
+            return;
+        }
+        switch (GameOverPanel.buttonAt(input.x, input.y)) {
+            case GameOverPanel.RESTART:
+                playClick();
+                restart();
+                break;
+            case GameOverPanel.SUBMIT:
+                // 등록 중이거나 이미 등록했으면 버튼이 꺼져 있으므로 아무 일도 하지 않는다.
+                if (ranking.canSubmit()) {
+                    playClick();
+                    // 오프라인이면 false이고, 안내 문구가 게임 오버 창에 나온다.
+                    if (ranking.requestSubmit(game.score())) {
+                        showNicknameDialog(game.score());
+                    }
+                }
+                break;
+            case GameOverPanel.RANKING:
+                playClick();
+                ranking.openBoard();
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * 닉네임 입력 창을 띄운다. 창은 UI 스레드에서 띄우고, 결과는 pendingTasks로 게임 스레드에 넘긴다.
+     * 기본값은 마지막으로 등록한 닉네임이다.
+     */
+    private void showNicknameDialog(int score) {
+        String lastNickname = prefs.getString(KEY_LAST_NICKNAME, "");
+        post(() -> NicknameDialog.show(getContext(), score, lastNickname, new NicknameDialog.Listener() {
+            @Override
+            public void onConfirm(String nickname) {
+                prefs.edit().putString(KEY_LAST_NICKNAME, nickname).apply();
+                pendingTasks.add(() -> ranking.submit(nickname, score));
+            }
+
+            @Override
+            public void onCancel() {
+                pendingTasks.add(ranking::cancelSubmit);
+            }
+        }));
+    }
+
+    /** 랭킹 창 중 터치: 닫기 버튼을 누르고 떼면 닫는다. 아래에 있던 창(게임 오버, 일시정지)으로 돌아간다. */
+    private void handleBoardTouch(Input input) {
+        if (isTapInWindow(input) && RankingPanel.isOnCloseButton(input.x, input.y)) {
             playClick();
-            restart();
+            ranking.closeBoard();
         }
     }
 
@@ -312,6 +387,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 break;
             case PauseMenu.RESTART:
                 restart();
+                break;
+            case PauseMenu.RANKING:
+                ranking.openBoard();
                 break;
             case PauseMenu.EXIT:
                 // Activity는 UI 스레드에서 끝내야 한다.
@@ -374,6 +452,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             canvas.drawColor(Color.BLACK);
             return;
         }
-        renderer.draw(canvas, current, game, paused, helpOpen, soundOn);
+        renderer.draw(canvas, current, game, paused, helpOpen, soundOn, ranking);
     }
 }
