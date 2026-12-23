@@ -39,7 +39,7 @@ final class GameRenderer {
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
     }
 
-    void draw(Canvas canvas, Viewport viewport, Game game, boolean paused, boolean soundOn) {
+    void draw(Canvas canvas, Viewport viewport, Game game, boolean paused, boolean helpOpen, boolean soundOn) {
         canvas.drawColor(COLOR_OUTSIDE);
 
         canvas.save();
@@ -70,6 +70,8 @@ final class GameRenderer {
         drawHud(canvas, game);
         if (game.isOver()) {
             drawGameOver(canvas, game);
+        } else if (helpOpen) {
+            drawHelp(canvas);
         } else if (paused) {
             drawPauseMenu(canvas, soundOn);
         }
@@ -172,6 +174,7 @@ final class GameRenderer {
     /** 왼쪽 위에 최고점수와 현재 점수, 오른쪽 맨 위에 일시정지 버튼, 그 아래에 다음 과일을 그린다. */
     private void drawHud(Canvas canvas, Game game) {
         drawPauseButton(canvas);
+        drawHelpButton(canvas);
 
         textPaint.setTextAlign(Paint.Align.LEFT);
         textPaint.setTextSize(HUD_BEST_TEXT_SIZE);
@@ -184,6 +187,52 @@ final class GameRenderer {
         canvas.drawText("다음", HUD_NEXT_LABEL_X, NEXT_FRUIT_Y + HUD_NEXT_LABEL_TEXT_SIZE / 3f, textPaint);
         int next = game.nextLevel();
         drawFruit(canvas, next, NEXT_FRUIT_X, NEXT_FRUIT_Y, fruitRadius(next) * NEXT_FRUIT_SCALE, 0f);
+    }
+
+    /** 일시정지 버튼과 같은 모양의 둥근 사각형 안에 "?"를 그린다. */
+    private void drawHelpButton(Canvas canvas) {
+        float half = PAUSE_BUTTON_SIZE / 2f;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(COLOR_PAUSE_BUTTON);
+        canvas.drawRoundRect(HELP_BUTTON_X - half, HELP_BUTTON_Y - half,
+                HELP_BUTTON_X + half, HELP_BUTTON_Y + half, 12f, 12f, paint);
+
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setTextSize(PAUSE_BUTTON_SIZE * 0.7f);
+        textPaint.setColor(COLOR_MENU_BUTTON);
+        // 글자 높이의 약 1/3만큼 내리면 세로 가운데에 온다.
+        canvas.drawText("?", HELP_BUTTON_X, HELP_BUTTON_Y + PAUSE_BUTTON_SIZE * 0.7f / 3f, textPaint);
+        textPaint.setColor(COLOR_HUD_TEXT);
+    }
+
+    /** 게임 화면을 어둡게 덮고 도움말 문단과 확인 버튼을 그린다. */
+    private void drawHelp(Canvas canvas) {
+        fillRect(canvas, COLOR_DIM, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        float centerX = LOGICAL_WIDTH / 2f;
+
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setColor(COLOR_MENU_TITLE);
+        textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
+        canvas.drawText("도움말", centerX, HELP_TITLE_Y, textPaint);
+
+        textPaint.setTextSize(HELP_TEXT_SIZE);
+        float y = HELP_FIRST_LINE_Y;
+        for (String[] paragraph : HelpPanel.PARAGRAPHS) {
+            for (String line : paragraph) {
+                canvas.drawText(line, centerX, y, textPaint);
+                y += HELP_LINE_HEIGHT;
+            }
+            y += HELP_PARAGRAPH_GAP;
+        }
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(COLOR_MENU_BUTTON);
+        canvas.drawRoundRect(HelpPanel.LEFT, HelpPanel.TOP, HelpPanel.RIGHT, HelpPanel.BOTTOM, 24f, 24f, paint);
+        textPaint.setColor(COLOR_MENU_BUTTON_TEXT);
+        textPaint.setTextSize(MENU_BUTTON_TEXT_SIZE);
+        float baseline = HelpPanel.TOP + MENU_BUTTON_HEIGHT / 2f + MENU_BUTTON_TEXT_SIZE / 3f;
+        canvas.drawText("확인", centerX, baseline, textPaint);
+        textPaint.setColor(COLOR_HUD_TEXT);
     }
 
     /** 둥근 사각형 안에 세로 막대 두 개(Ⅱ)를 그린다. */

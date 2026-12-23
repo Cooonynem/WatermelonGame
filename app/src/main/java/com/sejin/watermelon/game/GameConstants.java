@@ -71,6 +71,10 @@ public final class GameConstants {
     public static final float PAUSE_BUTTON_SIZE = 60f;
     public static final float PAUSE_BUTTON_TOUCH_SIZE = 100f;
 
+    /** 일시정지 버튼 왼쪽: 도움말(?) 버튼. 크기는 일시정지 버튼과 같고, 터치 영역이 서로 겹치지 않게 띄운다. */
+    public static final float HELP_BUTTON_X = 720f;
+    public static final float HELP_BUTTON_Y = PAUSE_BUTTON_Y;
+
     /**
      * 일시정지 버튼 아래: 다음 과일. 실제 크기의 NEXT_FRUIT_SCALE배로 줄여 그린다.
      * 5단계 과일을 들고 오른쪽 끝에 붙여도 겹치지 않을 만큼 작게 한다.
@@ -88,6 +92,17 @@ public final class GameConstants {
     public static final float MENU_BUTTON_GAP = 30f;
     public static final float MENU_TITLE_TEXT_SIZE = 72f;
     public static final float MENU_BUTTON_TEXT_SIZE = 44f;
+
+    // ===== 도움말 창 (가운데 정렬. y는 글자 기준선, 버튼은 윗변) =====
+
+    public static final float HELP_TITLE_Y = 470f;
+    public static final float HELP_FIRST_LINE_Y = 600f;
+    public static final float HELP_TEXT_SIZE = 40f;
+    /** 한 문단 안의 줄 간격. */
+    public static final float HELP_LINE_HEIGHT = 58f;
+    /** 문단 사이에 더 띄우는 간격. */
+    public static final float HELP_PARAGRAPH_GAP = 36f;
+    public static final float HELP_BUTTON_TOP = 1290f;
 
     // ===== 게임 오버 창 (가운데 정렬. y는 글자 기준선, 버튼은 윗변) =====
 

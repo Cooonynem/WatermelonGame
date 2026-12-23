@@ -28,6 +28,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private static final String PREFS_NAME = "settings";
     private static final String KEY_SOUND_ON = "sound_on";
     private static final String KEY_BEST_SCORE = "best_score";
+    /** 도움말을 한 번이라도 닫았으면 true. 처음 앱을 켰을 때만 도움말을 자동으로 띄운다. */
+    private static final String KEY_HELP_SHOWN = "help_shown";
 
     private boolean activityResumed;
     private boolean surfaceReady;
@@ -44,9 +46,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private Game game;
     /** 일시정지 중이면 true. 이때는 게임을 진행하지 않고 일시정지 창을 띄운다. */
     private boolean paused;
+    /** 도움말 창이 떠 있으면 true. 이때도 게임을 진행하지 않는다. */
+    private boolean helpOpen;
     private boolean soundOn;
-    /** 지금 누르고 있는 손가락이 일시정지 버튼에서 시작했으면 true. 이 터치로는 과일을 움직이지 않는다. */
-    private boolean touchStartedOnPauseButton;
+    /** 지금 누르고 있는 손가락이 HUD 버튼(일시정지, 도움말)에서 시작했으면 true. 이 터치로는 과일을 움직이지 않는다. */
+    private boolean touchStartedOnHudButton;
     /** 지금 누르고 있는 손가락이 일시정지 창에서 시작했으면 true. 창이 뜨기 전에 누른 손을 떼도 메뉴가 눌리지 않게 한다. */
     private boolean touchStartedInMenu;
 
@@ -82,6 +86,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         soundOn = prefs.getBoolean(KEY_SOUND_ON, true);
         game = new Game(random, prefs.getInt(KEY_BEST_SCORE, 0));
+        helpOpen = !prefs.getBoolean(KEY_HELP_SHOWN, false);
         renderer = new GameRenderer(context.getResources(), context.getPackageName());
         sounds = new SoundPlayer(context);
         getHolder().addCallback(this);
@@ -189,21 +194,25 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     void processInput() {
         Input input;
         while ((input = pendingInputs.poll()) != null) {
-            // 게임 오버 창이 떠 있을 때는 게임이 이미 멈춰 있으므로 일시정지를 걸지 않는다.
+            // 게임 오버 창이나 도움말 창이 떠 있을 때는 게임이 이미 멈춰 있으므로 일시정지를 걸지 않는다.
             switch (input.type) {
                 case Input.APP_PAUSED:
-                    if (!game.isOver()) {
+                    if (!game.isOver() && !helpOpen) {
                         paused = true;
                     }
                     break;
                 case Input.BACK:
-                    if (!game.isOver()) {
+                    if (helpOpen) {
+                        closeHelp();
+                    } else if (!game.isOver()) {
                         paused = !paused;
                     }
                     break;
                 default:
                     if (game.isOver()) {
                         handleGameOverTouch(input);
+                    } else if (helpOpen) {
+                        handleHelpTouch(input);
                     } else if (paused) {
                         handleMenuTouch(input);
                     } else {
@@ -214,18 +223,25 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    /** 게임 중 터치: 일시정지 버튼이면 일시정지, 아니면 들고 있는 과일을 움직이고 손을 떼면 떨어뜨린다. */
+    /**
+     * 게임 중 터치: 일시정지 버튼이면 일시정지, 도움말 버튼이면 도움말,
+     * 아니면 들고 있는 과일을 움직이고 손을 떼면 떨어뜨린다.
+     * 버튼은 누른 버튼 위에서 손을 뗐을 때만 실행한다.
+     */
     private void handleGameTouch(Input input) {
         if (input.type == Input.DOWN) {
-            touchStartedOnPauseButton = isOnPauseButton(input.x, input.y);
+            touchStartedOnHudButton = isOnPauseButton(input.x, input.y) || isOnHelpButton(input.x, input.y);
             touchStartedInMenu = false; // 게임 화면에서 시작한 터치는 창의 버튼을 누르지 않는다
         }
-        if (touchStartedOnPauseButton) {
+        if (touchStartedOnHudButton) {
             if (input.type == Input.UP) {
-                touchStartedOnPauseButton = false;
+                touchStartedOnHudButton = false;
                 if (isOnPauseButton(input.x, input.y)) {
                     playClick();
                     paused = true;
+                } else if (isOnHelpButton(input.x, input.y)) {
+                    playClick();
+                    helpOpen = true;
                 }
             }
             return;
@@ -258,6 +274,20 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             playClick();
             restart();
         }
+    }
+
+    /** 도움말 중 터치: 확인 버튼을 누르고 떼면 닫는다. */
+    private void handleHelpTouch(Input input) {
+        if (isTapInWindow(input) && HelpPanel.isOnCloseButton(input.x, input.y)) {
+            playClick();
+            closeHelp();
+        }
+    }
+
+    /** 도움말을 닫고, 다음에 앱을 켤 때는 자동으로 띄우지 않도록 기록한다. */
+    private void closeHelp() {
+        helpOpen = false;
+        prefs.edit().putBoolean(KEY_HELP_SHOWN, true).apply();
     }
 
     /** 일시정지 중 터치: 일시정지 창 안에서 누르고 뗀 버튼을 실행한다. */
@@ -300,13 +330,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private static boolean isOnPauseButton(float x, float y) {
-        float half = PAUSE_BUTTON_TOUCH_SIZE / 2f;
-        return Math.abs(x - PAUSE_BUTTON_X) <= half && Math.abs(y - PAUSE_BUTTON_Y) <= half;
+        return isOnHudButton(x, y, PAUSE_BUTTON_X, PAUSE_BUTTON_Y);
     }
 
-    /** 고정 스텝 1번. 게임 스레드에서 불린다. 일시정지 중에는 게임이 멈춘다. 게임 오버가 되는 순간 최고점수를 저장한다. */
+    private static boolean isOnHelpButton(float x, float y) {
+        return isOnHudButton(x, y, HELP_BUTTON_X, HELP_BUTTON_Y);
+    }
+
+    /** 중심이 (cx, cy)인 HUD 버튼의 터치 영역 안인지. 손가락으로 누르기 쉽게 그림보다 넓다. */
+    private static boolean isOnHudButton(float x, float y, float cx, float cy) {
+        float half = PAUSE_BUTTON_TOUCH_SIZE / 2f;
+        return Math.abs(x - cx) <= half && Math.abs(y - cy) <= half;
+    }
+
+    /** 고정 스텝 1번. 게임 스레드에서 불린다. 일시정지나 도움말 중에는 게임이 멈춘다. 게임 오버가 되는 순간 최고점수를 저장한다. */
     void step() {
-        if (paused) {
+        if (paused || helpOpen) {
             return;
         }
         boolean wasOver = game.isOver();
@@ -335,6 +374,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             canvas.drawColor(Color.BLACK);
             return;
         }
-        renderer.draw(canvas, current, game, paused, soundOn);
+        renderer.draw(canvas, current, game, paused, helpOpen, soundOn);
     }
 }
