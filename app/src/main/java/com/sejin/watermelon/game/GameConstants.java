@@ -96,13 +96,16 @@ public final class GameConstants {
     // ===== 도움말 창 (가운데 정렬. y는 글자 기준선, 버튼은 윗변) =====
 
     public static final float HELP_TITLE_Y = 470f;
-    public static final float HELP_FIRST_LINE_Y = 600f;
+    /** 제목 아래 크게 보여주는 한 줄 (HelpPanel.HEADLINE). */
+    public static final float HELP_HEADLINE_Y = 600f;
+    public static final float HELP_HEADLINE_TEXT_SIZE = 52f;
+    public static final float HELP_FIRST_LINE_Y = 720f;
     public static final float HELP_TEXT_SIZE = 40f;
     /** 한 문단 안의 줄 간격. */
     public static final float HELP_LINE_HEIGHT = 58f;
     /** 문단 사이에 더 띄우는 간격. */
     public static final float HELP_PARAGRAPH_GAP = 36f;
-    public static final float HELP_BUTTON_TOP = 1290f;
+    public static final float HELP_BUTTON_TOP = 1320f;
 
     // ===== 게임 오버 창 (가운데 정렬. y는 글자 기준선, 버튼은 윗변) =====
 

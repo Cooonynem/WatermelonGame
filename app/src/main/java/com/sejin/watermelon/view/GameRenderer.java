@@ -215,6 +215,12 @@ final class GameRenderer {
         textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
         canvas.drawText("도움말", centerX, HELP_TITLE_Y, textPaint);
 
+        // 첫 줄은 제목처럼 크게, 강조 색으로 보여준다.
+        textPaint.setColor(COLOR_NEW_BEST);
+        textPaint.setTextSize(HELP_HEADLINE_TEXT_SIZE);
+        canvas.drawText(HelpPanel.HEADLINE, centerX, HELP_HEADLINE_Y, textPaint);
+
+        textPaint.setColor(COLOR_MENU_TITLE);
         textPaint.setTextSize(HELP_TEXT_SIZE);
         float y = HELP_FIRST_LINE_Y;
         for (String[] paragraph : HelpPanel.PARAGRAPHS) {

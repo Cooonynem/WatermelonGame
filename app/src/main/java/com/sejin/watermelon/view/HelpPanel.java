@@ -8,9 +8,11 @@ import static com.sejin.watermelon.game.GameConstants.*;
  */
 final class HelpPanel {
 
+    /** 제목 아래에 크게 보여주는 한 줄. */
+    static final String HEADLINE = "같은 과일끼리 합쳐 수박을 만들자!";
+
     /** 도움말 문단. 한 문단은 여러 줄이고, 줄은 화면 폭에 맞게 미리 나눠 둔다. */
     static final String[][] PARAGRAPHS = {
-            {"같은 과일끼리 합쳐 수박을 만들자!"},
             {"좌우로 끌어서 위치를 정하고,", "손을 떼면 떨어져요."},
             {"같은 과일이 닿으면", "한 단계 큰 과일이 돼요."},
             {"수박 두 개를 합치면 사라지고", "큰 점수를 얻어요."},
