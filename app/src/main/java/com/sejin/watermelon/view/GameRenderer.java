@@ -6,6 +6,7 @@ import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Typeface;
 
 import com.sejin.watermelon.game.Fruit;
@@ -22,6 +23,7 @@ final class GameRenderer {
     private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final FruitImages images;
+    private final Path arrowPath = new Path();
 
     GameRenderer(Resources resources, String packageName) {
         images = new FruitImages(resources, packageName);
@@ -46,6 +48,7 @@ final class GameRenderer {
 
         fillRect(canvas, COLOR_BACKGROUND, 0f, 0f, LOGICAL_WIDTH, LOGICAL_HEIGHT);
         drawContainer(canvas);
+        drawFruitChart(canvas);
         // 게임 오버 뒤에는 들고 있는 과일과 가이드선을 그리지 않는다.
         boolean showHeld = game.hasHeldFruit() && !game.isOver();
         // 가이드선을 과일보다 먼저 그려서, 쌓인 과일에 가려 그 위까지만 보이게 한다.
@@ -86,6 +89,36 @@ final class GameRenderer {
                 CONTAINER_RIGHT, CONTAINER_TOP, CONTAINER_RIGHT + WALL_THICKNESS, wallBottom);
         fillRect(canvas, COLOR_CONTAINER_WALL,
                 CONTAINER_LEFT, CONTAINER_BOTTOM, CONTAINER_RIGHT, wallBottom);
+    }
+
+    /**
+     * 용기 아래에 과일 족보(체리 → 수박 진화 순서)를 한 줄로 그린다.
+     * 과일은 오른쪽으로 갈수록 조금씩 커지고, 과일 사이에 작은 화살표를 둔다.
+     */
+    private void drawFruitChart(Canvas canvas) {
+        float firstX = LOGICAL_WIDTH / 2f - CHART_SLOT_WIDTH * (FRUIT_LEVEL_COUNT - 1) / 2f;
+        for (int level = 1; level <= FRUIT_LEVEL_COUNT; level++) {
+            float x = firstX + (level - 1) * CHART_SLOT_WIDTH;
+            float t = (level - 1) / (float) (FRUIT_LEVEL_COUNT - 1); // 체리 0 → 수박 1
+            float diameter = CHART_MIN_DIAMETER + (CHART_MAX_DIAMETER - CHART_MIN_DIAMETER) * t;
+            drawFruit(canvas, level, x, CHART_CENTER_Y, diameter / 2f, 0f);
+            if (level < FRUIT_LEVEL_COUNT) {
+                drawChartArrow(canvas, x + CHART_SLOT_WIDTH / 2f, CHART_CENTER_Y);
+            }
+        }
+    }
+
+    /** (x, y)를 중심으로 오른쪽을 가리키는 작은 삼각형. */
+    private void drawChartArrow(Canvas canvas, float x, float y) {
+        float s = CHART_ARROW_SIZE;
+        arrowPath.reset();
+        arrowPath.moveTo(x - s * 0.6f, y - s);
+        arrowPath.lineTo(x + s * 0.8f, y);
+        arrowPath.lineTo(x - s * 0.6f, y + s);
+        arrowPath.close();
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(COLOR_CHART_ARROW);
+        canvas.drawPath(arrowPath, paint);
     }
 
     /** 들고 있는 과일 아래로 바닥까지 세로 점선을 그린다. */

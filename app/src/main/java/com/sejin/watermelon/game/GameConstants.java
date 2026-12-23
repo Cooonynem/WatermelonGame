@@ -23,10 +23,11 @@ public final class GameConstants {
     /** 막 떨어뜨린 과일을 게임 오버 판정에서 빼 주는 시간. */
     public static final float DROP_GRACE_SECONDS = 1f;
 
-    // ===== 논리 좌표 (9:16, 원점은 왼쪽 위, y는 아래로 증가) =====
+    // ===== 논리 좌표 (9:17, 원점은 왼쪽 위, y는 아래로 증가) =====
+    // 처음에는 9:16(900×1600)이었다. 용기 아래에 과일 족보를 넣으려고 세로를 100칸 늘렸다.
 
     public static final float LOGICAL_WIDTH = 900f;
-    public static final float LOGICAL_HEIGHT = 1600f;
+    public static final float LOGICAL_HEIGHT = 1700f;
 
     // ===== 용기 (안쪽 면 기준) =====
 
@@ -106,6 +107,18 @@ public final class GameConstants {
     /** 동시에 낼 수 있는 효과음 수. 연쇄 합체로 소리가 겹칠 수 있다. */
     public static final int SOUND_MAX_STREAMS = 6;
 
+    // ===== 과일 족보 (용기 아래, 체리 → 수박 진화 순서) =====
+
+    /** 족보 줄의 세로 중심. 용기 바닥(벽 포함 1520)과 화면 아래(1700) 사이 가운데. */
+    public static final float CHART_CENTER_Y = 1610f;
+    /** 과일 하나가 차지하는 가로 폭. 11개가 화면 폭 900에 들어가게 한다. */
+    public static final float CHART_SLOT_WIDTH = 78f;
+    /** 족보의 과일 지름. 체리(가장 작게)에서 수박(가장 크게)까지 점점 커진다. */
+    public static final float CHART_MIN_DIAMETER = 44f;
+    public static final float CHART_MAX_DIAMETER = 70f;
+    /** 과일 사이 화살표(▶)의 크기. */
+    public static final float CHART_ARROW_SIZE = 7f;
+
     /** 낙하 가이드선 (세로 점선). */
     public static final float GUIDE_LINE_WIDTH = 4f;
     public static final float GUIDE_DASH_LENGTH = 16f;
@@ -174,12 +187,14 @@ public final class GameConstants {
 
     // ===== 색 (0xAARRGGBB) =====
 
-    /** 9:16 영역 바깥의 남는 여백. */
+    /** 9:17 게임 영역 바깥의 남는 여백. */
     public static final int COLOR_OUTSIDE = 0xFF3B2A1E;
     public static final int COLOR_BACKGROUND = 0xFFFFF3D6;
     public static final int COLOR_CONTAINER_INSIDE = 0xFFFFE7B3;
     public static final int COLOR_CONTAINER_WALL = 0xFF8D6E4A;
     public static final int COLOR_LIMIT_LINE = 0xFFE5533D;
+    /** 과일 족보의 화살표. */
+    public static final int COLOR_CHART_ARROW = 0xFF8D6E4A;
     /** 카운트다운 숫자. 뒤의 과일이 보이도록 조금 투명하게 한다. */
     public static final int COLOR_COUNTDOWN = 0xCCE5533D;
     /** 카운트다운 중 깜빡일 때 제한선의 다른 색. */

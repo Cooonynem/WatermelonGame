@@ -15,21 +15,21 @@ public class ViewportTest {
         Viewport viewport = new Viewport(1080, 2340);
         assertEquals(1.2f, viewport.scale, DELTA);
         assertEquals(0f, viewport.offsetX, DELTA);
-        assertEquals(210f, viewport.offsetY, DELTA);
+        assertEquals(150f, viewport.offsetY, DELTA); // (2340 - 1700 × 1.2) / 2
     }
 
     @Test
     public void 가로로_넓은_화면은_좌우에_여백이_생긴다() {
         // Tab S10 Ultra 세로
         Viewport viewport = new Viewport(1848, 2960);
-        assertEquals(1.85f, viewport.scale, DELTA);
-        assertEquals(91.5f, viewport.offsetX, DELTA);
+        assertEquals(1.741f, viewport.scale, DELTA); // 2960 / 1700
+        assertEquals(140.47f, viewport.offsetX, 0.05f); // (1848 - 900 × 1.741) / 2
         assertEquals(0f, viewport.offsetY, DELTA);
     }
 
     @Test
-    public void 정확히_9대16이면_여백이_없다() {
-        Viewport viewport = new Viewport(1080, 1920);
+    public void 정확히_9대17이면_여백이_없다() {
+        Viewport viewport = new Viewport(1080, 2040);
         assertEquals(1.2f, viewport.scale, DELTA);
         assertEquals(0f, viewport.offsetX, DELTA);
         assertEquals(0f, viewport.offsetY, DELTA);
