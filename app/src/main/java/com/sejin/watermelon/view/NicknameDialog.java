@@ -31,7 +31,10 @@ final class NicknameDialog {
     }
 
     static void show(Context context, int score, String defaultNickname, Listener listener) {
-        EditText input = new EditText(context);
+        // 입력 칸은 대화상자와 같은 밝은 테마로 만든다. 앱 테마(어두움)로 만들면 글자가 흰색이라 보이지 않는다.
+        AlertDialog.Builder builder = new AlertDialog.Builder(context, android.R.style.Theme_Material_Light_Dialog_Alert);
+        Context dialogContext = builder.getContext();
+        EditText input = new EditText(dialogContext);
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
         input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(NICKNAME_MAX_LENGTH)});
@@ -40,12 +43,12 @@ final class NicknameDialog {
         input.selectAll();
 
         // 입력 칸 양옆에 여백을 둔다.
-        FrameLayout container = new FrameLayout(context);
+        FrameLayout container = new FrameLayout(dialogContext);
         int padding = (int) (20 * context.getResources().getDisplayMetrics().density);
         container.setPadding(padding, 0, padding, 0);
         container.addView(input);
 
-        AlertDialog dialog = new AlertDialog.Builder(context, android.R.style.Theme_Material_Light_Dialog_Alert)
+        AlertDialog dialog = builder
                 .setTitle("랭킹 등록")
                 .setMessage("점수 " + score + "점을 등록할 닉네임을 입력하세요.")
                 .setView(container)
