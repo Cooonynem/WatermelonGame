@@ -224,6 +224,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             if (input.type == Input.UP) {
                 touchStartedOnPauseButton = false;
                 if (isOnPauseButton(input.x, input.y)) {
+                    playClick();
                     paused = true;
                 }
             }
@@ -254,6 +255,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     /** 게임 오버 중 터치: 다시하기 버튼을 누르고 떼면 새 판을 시작한다. */
     private void handleGameOverTouch(Input input) {
         if (isTapInWindow(input) && GameOverPanel.isOnRestartButton(input.x, input.y)) {
+            playClick();
             restart();
         }
     }
@@ -263,16 +265,23 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (!isTapInWindow(input)) {
             return;
         }
-        switch (PauseMenu.buttonAt(input.x, input.y)) {
+        int button = PauseMenu.buttonAt(input.x, input.y);
+        if (button == PauseMenu.SOUND) {
+            // 효과음은 바꾼 뒤에 클릭 소리를 낸다. 켤 때는 소리로 켜진 것을 알 수 있고, 끌 때는 조용하다.
+            soundOn = !soundOn;
+            prefs.edit().putBoolean(KEY_SOUND_ON, soundOn).apply();
+            playClick();
+            return;
+        }
+        if (button != PauseMenu.NONE) {
+            playClick();
+        }
+        switch (button) {
             case PauseMenu.RESUME:
                 paused = false;
                 break;
             case PauseMenu.RESTART:
                 restart();
-                break;
-            case PauseMenu.SOUND:
-                soundOn = !soundOn;
-                prefs.edit().putBoolean(KEY_SOUND_ON, soundOn).apply();
                 break;
             case PauseMenu.EXIT:
                 // Activity는 UI 스레드에서 끝내야 한다.
@@ -280,6 +289,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 break;
             default:
                 break;
+        }
+    }
+
+    /** 버튼 누르는 소리. 효과음이 꺼져 있으면 내지 않는다. */
+    private void playClick() {
+        if (soundOn) {
+            sounds.playClick();
         }
     }
 

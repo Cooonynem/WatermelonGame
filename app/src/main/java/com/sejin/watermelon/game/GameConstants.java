@@ -99,7 +99,7 @@ public final class GameConstants {
     public static final float GAME_OVER_NEW_BEST_TEXT_SIZE = 52f;
     public static final float GAME_OVER_BUTTON_TOP = 950f;
 
-    // ===== 효과음 (res/raw/sfx_drop, sfx_merge, sfx_watermelon, sfx_game_over) =====
+    // ===== 효과음 (res/raw/ 의 파일 이름은 SoundPlayer 참고) =====
 
     /** 효과음 크기 (0~1). */
     public static final float SOUND_VOLUME = 1f;

@@ -111,7 +111,7 @@ public final class Game {
         overLimitSteps = anyOverLimit ? overLimitSteps + 1 : 0;
         if (overLimitSteps >= Math.round(GAME_OVER_SECONDS / STEP_SECONDS)) {
             over = true;
-            events.add(GameEvent.GAME_OVER);
+            events.add(GameEvent.of(isNewBest() ? GameEvent.Type.GAME_OVER_NEW_BEST : GameEvent.Type.GAME_OVER));
         }
     }
 
@@ -148,7 +148,7 @@ public final class Game {
             removeFruit(a);
             removeFruit(b);
             score += WATERMELON_PAIR_SCORE;
-            events.add(GameEvent.WATERMELON_PAIR);
+            events.add(GameEvent.of(GameEvent.Type.WATERMELON_PAIR));
             return;
         }
         // 몸체를 지우기 전에 느린 과일의 위치와 속도를 읽어 둔다.
@@ -166,7 +166,7 @@ public final class Game {
         Fruit merged = spawnFruit(level + 1, x, y);
         merged.body.setVelocity(vx, vy, spin);
         score += mergeScore(level);
-        events.add(GameEvent.MERGE);
+        events.add(GameEvent.merge(level));
     }
 
     /** 들고 있는 과일을 가로 위치 x로 옮긴다. 과일이 벽을 뚫지 않게 범위를 제한한다. */
@@ -182,7 +182,7 @@ public final class Game {
         }
         Fruit dropped = spawnFruit(heldLevel, holdX, HOLD_Y);
         dropped.graceSteps = Math.round(DROP_GRACE_SECONDS / STEP_SECONDS);
-        events.add(GameEvent.DROP);
+        events.add(GameEvent.of(GameEvent.Type.DROP));
         heldLevel = 0;
         cooldownSteps = Math.round(DROP_COOLDOWN_SECONDS / STEP_SECONDS);
     }
