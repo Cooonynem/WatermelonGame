@@ -79,7 +79,19 @@ public final class Game {
     }
 
     /**
-     * 게임 오버 판정. 과일 윗부분이 제한선 위에 GAME_OVER_SECONDS 동안 연속으로 있으면 끝난다.
+     * 게임 오버까지 남은 시간(초). 판정 대상 과일이 제한선을 넘어 셈이 진행 중일 때만 0보다 크고, 아니면 0.
+     * 화면의 카운트다운 숫자에 쓴다.
+     */
+    public float gameOverCountdown() {
+        if (overLimitSteps == 0 || over) {
+            return 0f;
+        }
+        return GAME_OVER_SECONDS - overLimitSteps * STEP_SECONDS;
+    }
+
+    /**
+     * 게임 오버 판정. 과일 윗부분이 제한선을 여유(LIMIT_LINE_MARGIN)보다 더 넘은 채로
+     * GAME_OVER_SECONDS 동안 연속으로 있으면 끝난다.
      * 막 떨어뜨린 과일은 DROP_GRACE_SECONDS 동안 판정에서 뺀다. 떨어뜨리는 높이가 제한선보다 위이기 때문이다.
      */
     private void checkLimitLine() {

@@ -1,5 +1,6 @@
 package com.sejin.watermelon.game;
 
+import static com.sejin.watermelon.game.GameConstants.LIMIT_LINE_MARGIN;
 import static com.sejin.watermelon.game.GameConstants.LIMIT_LINE_Y;
 
 import com.sejin.watermelon.physics.FruitBody;
@@ -18,9 +19,9 @@ public final class Fruit {
         this.body = body;
     }
 
-    /** 윗부분이 제한선 위에 있고, 판정에서 빠지는 시간도 끝났으면 true. */
+    /** 윗부분이 제한선을 여유(LIMIT_LINE_MARGIN)보다 더 넘었고, 판정에서 빠지는 시간도 끝났으면 true. */
     boolean isOverLimit() {
-        return graceSteps == 0 && y() - radius() < LIMIT_LINE_Y;
+        return graceSteps == 0 && y() - radius() < LIMIT_LINE_Y - LIMIT_LINE_MARGIN;
     }
 
     public float x() {

@@ -195,7 +195,45 @@ public class GameTest {
     }
 
     @Test
-    public void 과일이_제한선_위에_2초_연속_있으면_게임_오버() {
+    public void 제한선을_여유만큼_넘는_것은_판정하지_않는다() {
+        float r = fruitRadius(1);
+        float limitTop = LIMIT_LINE_Y - LIMIT_LINE_MARGIN;
+        // 위치를 정확히 보기 위해 스텝 없이 만든 직후에 확인한다.
+        Fruit within = game.spawnFruit(1, 200f, limitTop + 10f + r);  // 윗부분이 여유 안쪽
+        Fruit beyond = game.spawnFruit(1, 600f, limitTop - 10f + r);  // 윗부분이 여유 바깥
+        assertTrue("제한선은 넘었다", within.y() - r < LIMIT_LINE_Y);
+        assertFalse(within.isOverLimit());
+        assertTrue(beyond.isOverLimit());
+    }
+
+    @Test
+    public void 여유까지_쌓인_과일_위에_떨어뜨려_겹쳐_생겨도_튀지_않는다() {
+        // 여유만큼 쌓인 과일 위에 5단계를 들고 바로 위에서 떨어뜨리면 처음부터 겹친다.
+        float overlap = (HOLD_Y + fruitRadius(MAX_SPAWN_LEVEL)) - (LIMIT_LINE_Y - LIMIT_LINE_MARGIN);
+        assertTrue("이 테스트는 겹치는 경우를 확인한다", overlap > 0f);
+
+        // 같은 겹침을 바닥에 멈춰 있는 과일로 재현한다 (공중에서는 아래 과일이 떨어지며 풀리므로 더 쉬운 경우다).
+        float lowerR = fruitRadius(6);
+        Fruit lower = game.spawnFruit(6, 450f, CONTAINER_BOTTOM - lowerR);
+        for (int s = 0; s < 60; s++) {
+            game.step();
+        }
+        float upperR = fruitRadius(MAX_SPAWN_LEVEL);
+        Fruit upper = game.spawnFruit(MAX_SPAWN_LEVEL, 450f, lower.y() - lowerR - upperR + overlap);
+
+        for (int s = 0; s < 60; s++) {
+            game.step();
+            for (Fruit fruit : game.fruits()) {
+                assertTrue("위로 튐: vy=" + fruit.body.vy(), fruit.body.vy() > -300f);
+                assertTrue("옆으로 튐: vx=" + fruit.body.vx(), Math.abs(fruit.body.vx()) < 300f);
+            }
+        }
+        assertEquals(2, game.fruits().size());
+        assertTrue(upper.y() < lower.y());
+    }
+
+    @Test
+    public void 과일이_제한선을_넘은_채로_정해진_시간_동안_있으면_게임_오버() {
         Random random = new Random(3);
         int gameOverSteps = Math.round(GAME_OVER_SECONDS * 60);
         int overLimitInARow = 0;
@@ -210,8 +248,11 @@ public class GameTest {
                 anyOverLimit |= fruit.isOverLimit();
             }
             overLimitInARow = anyOverLimit ? overLimitInARow + 1 : 0;
-            // 2초가 되기 전에는 끝나지 않고, 2초가 되면 바로 끝난다.
+            // 정해진 시간(GAME_OVER_SECONDS)이 되기 전에는 끝나지 않고, 되면 바로 끝난다.
             assertEquals("step " + s, overLimitInARow >= gameOverSteps, game.isOver());
+            // 셈이 진행 중이면 남은 시간을 알려 주고, 아니면 0이다.
+            float expected = (overLimitInARow == 0 || game.isOver()) ? 0f : GAME_OVER_SECONDS - overLimitInARow / 60f;
+            assertEquals("step " + s, expected, game.gameOverCountdown(), 0.001f);
         }
         assertTrue("계속 쌓으면 게임 오버가 되어야 한다", game.isOver());
     }

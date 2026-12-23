@@ -18,8 +18,8 @@ public final class GameConstants {
     /** 한 프레임에서 따라잡는 시간의 상한. 렉이 걸려도 스텝이 한꺼번에 몰리지 않게 한다. */
     public static final long MAX_FRAME_NANOS = 250_000_000L;
 
-    /** 과일 윗부분이 제한선 위에 이만큼 연속으로 있으면 게임 오버. */
-    public static final float GAME_OVER_SECONDS = 2f;
+    /** 과일 윗부분이 제한선을 LIMIT_LINE_MARGIN보다 더 넘은 채로 이만큼 연속으로 있으면 게임 오버. */
+    public static final float GAME_OVER_SECONDS = 3f;
     /** 막 떨어뜨린 과일을 게임 오버 판정에서 빼 주는 시간. */
     public static final float DROP_GRACE_SECONDS = 1f;
 
@@ -39,6 +39,18 @@ public final class GameConstants {
     /** 게임 오버 제한선의 높이. */
     public static final float LIMIT_LINE_Y = 380f;
     public static final float LIMIT_LINE_THICKNESS = 4f;
+    /**
+     * 제한선을 이만큼까지 넘는 것은 봐준다. 모든 과일에 똑같이 적용한다.
+     * 넘을 수 있는 높이(y = 300)가 들고 있는 5단계 과일의 아랫부분(y ≈ 335)보다 조금 위라서,
+     * 바로 위에서 떨어뜨리면 조금 겹친 채로 생긴다. 튀지 않는 것을 GameTest에서 확인한다.
+     */
+    public static final float LIMIT_LINE_MARGIN = 80f;
+
+    /** 게임 오버 카운트다운 숫자 (용기 위쪽 가운데, 제한선 아래). y는 글자 기준선. */
+    public static final float COUNTDOWN_Y = 600f;
+    public static final float COUNTDOWN_TEXT_SIZE = 220f;
+    /** 카운트다운 중 제한선이 깜빡이는 간격(초). */
+    public static final float COUNTDOWN_BLINK_SECONDS = 0.25f;
 
     /** 투하 전 과일을 들고 있는 높이 (과일 중심). */
     public static final float HOLD_Y = 240f;
@@ -161,6 +173,10 @@ public final class GameConstants {
     public static final int COLOR_CONTAINER_INSIDE = 0xFFFFE7B3;
     public static final int COLOR_CONTAINER_WALL = 0xFF8D6E4A;
     public static final int COLOR_LIMIT_LINE = 0xFFE5533D;
+    /** 카운트다운 숫자. 뒤의 과일이 보이도록 조금 투명하게 한다. */
+    public static final int COLOR_COUNTDOWN = 0xCCE5533D;
+    /** 카운트다운 중 깜빡일 때 제한선의 다른 색. */
+    public static final int COLOR_LIMIT_LINE_BLINK = 0xFFFFD0C8;
     public static final int COLOR_HUD_TEXT = 0xFF5A3E2B;
     public static final int COLOR_GUIDE_LINE = 0x995A3E2B;
     public static final int COLOR_PAUSE_BUTTON = 0xFF8D6E4A;

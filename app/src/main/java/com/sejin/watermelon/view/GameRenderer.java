@@ -56,7 +56,11 @@ final class GameRenderer {
             int level = game.heldLevel();
             drawFruit(canvas, level, game.holdX(), HOLD_Y, fruitRadius(level), 0f);
         }
-        drawLimitLine(canvas);
+        float countdown = game.gameOverCountdown();
+        drawLimitLine(canvas, countdown);
+        if (countdown > 0f) {
+            drawCountdown(canvas, countdown);
+        }
         drawHud(canvas, game);
         if (game.isOver()) {
             drawGameOver(canvas, game);
@@ -104,11 +108,22 @@ final class GameRenderer {
         canvas.drawLine(x, y, endX, endY, paint);
     }
 
-    private void drawLimitLine(Canvas canvas) {
+    /** 제한선. 게임 오버 카운트다운 중에는 깜빡인다. */
+    private void drawLimitLine(Canvas canvas, float countdown) {
+        boolean blinkOff = countdown > 0f && (int) (countdown / COUNTDOWN_BLINK_SECONDS) % 2 == 1;
         float halfThickness = LIMIT_LINE_THICKNESS / 2f;
-        fillRect(canvas, COLOR_LIMIT_LINE,
+        fillRect(canvas, blinkOff ? COLOR_LIMIT_LINE_BLINK : COLOR_LIMIT_LINE,
                 CONTAINER_LEFT, LIMIT_LINE_Y - halfThickness,
                 CONTAINER_RIGHT, LIMIT_LINE_Y + halfThickness);
+    }
+
+    /** 게임 오버까지 남은 시간을 3, 2, 1로 보여준다 (남은 초를 올림). */
+    private void drawCountdown(Canvas canvas, float countdown) {
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setTextSize(COUNTDOWN_TEXT_SIZE);
+        textPaint.setColor(COLOR_COUNTDOWN);
+        canvas.drawText(String.valueOf((int) Math.ceil(countdown)), LOGICAL_WIDTH / 2f, COUNTDOWN_Y, textPaint);
+        textPaint.setColor(COLOR_HUD_TEXT);
     }
 
     /** 왼쪽 위에 최고점수와 현재 점수, 오른쪽 맨 위에 일시정지 버튼, 그 아래에 다음 과일을 그린다. */
