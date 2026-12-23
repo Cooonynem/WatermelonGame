@@ -37,12 +37,12 @@ public final class PhysicsWorld {
         float wallBottom = CONTAINER_BOTTOM + t;
 
         // 왼쪽 벽, 오른쪽 벽, 바닥 (바닥은 벽 바깥까지 넓혀 모서리에 틈이 없게 한다)
-        createStaticBox(CONTAINER_LEFT - t, wallTop, CONTAINER_LEFT, wallBottom);
-        createStaticBox(CONTAINER_RIGHT, wallTop, CONTAINER_RIGHT + t, wallBottom);
-        createStaticBox(CONTAINER_LEFT - t, CONTAINER_BOTTOM, CONTAINER_RIGHT + t, wallBottom);
+        createStaticBox(CONTAINER_LEFT - t, wallTop, CONTAINER_LEFT, wallBottom, WALL_FRICTION);
+        createStaticBox(CONTAINER_RIGHT, wallTop, CONTAINER_RIGHT + t, wallBottom, WALL_FRICTION);
+        createStaticBox(CONTAINER_LEFT - t, CONTAINER_BOTTOM, CONTAINER_RIGHT + t, wallBottom, FLOOR_FRICTION);
     }
 
-    private void createStaticBox(float left, float top, float right, float bottom) {
+    private void createStaticBox(float left, float top, float right, float bottom, float friction) {
         BodyDef def = new BodyDef();
         def.type = BodyType.STATIC;
         def.position.set(toMeters((left + right) / 2f), toMeters((top + bottom) / 2f));
@@ -52,7 +52,7 @@ public final class PhysicsWorld {
         shape.setAsBox(toMeters((right - left) / 2f), toMeters((bottom - top) / 2f));
         FixtureDef fixture = new FixtureDef();
         fixture.shape = shape;
-        fixture.friction = WALL_FRICTION;
+        fixture.friction = friction;
         body.createFixture(fixture);
     }
 
