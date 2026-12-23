@@ -290,7 +290,7 @@ final class GameRenderer {
         textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
         canvas.drawText("일시정지", LOGICAL_WIDTH / 2f, PauseMenu.TITLE_Y, textPaint);
 
-        String[] labels = {"계속하기", "재시작", "랭킹", soundOn ? "효과음 켜짐" : "효과음 꺼짐", "게임 종료"};
+        String[] labels = {"계속하기", "재시작", "온라인 랭킹", soundOn ? "효과음 켜짐" : "효과음 꺼짐", "게임 종료"};
         textPaint.setColor(COLOR_MENU_BUTTON_TEXT);
         textPaint.setTextSize(MENU_BUTTON_TEXT_SIZE);
         for (int i = 0; i < PauseMenu.BUTTON_COUNT; i++) {
@@ -332,7 +332,7 @@ final class GameRenderer {
                 GameOverPanel.RIGHT, true);
         drawButton(canvas, submitLabel(ranking.submitState()), GameOverPanel.LEFT,
                 GameOverPanel.buttonTop(GameOverPanel.SUBMIT), GameOverPanel.RIGHT, ranking.canSubmit());
-        drawButton(canvas, "랭킹", GameOverPanel.LEFT, GameOverPanel.buttonTop(GameOverPanel.RANKING),
+        drawButton(canvas, "온라인 랭킹", GameOverPanel.LEFT, GameOverPanel.buttonTop(GameOverPanel.RANKING),
                 GameOverPanel.RIGHT, true);
 
         String message = ranking.submitMessage();
@@ -380,7 +380,7 @@ final class GameRenderer {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setColor(COLOR_MENU_TITLE);
         textPaint.setTextSize(MENU_TITLE_TEXT_SIZE);
-        canvas.drawText("랭킹", centerX, RANKING_TITLE_Y, textPaint);
+        canvas.drawText("온라인 랭킹", centerX, RANKING_TITLE_Y, textPaint);
 
         String message = boardMessage(ranking);
         if (message != null) {
