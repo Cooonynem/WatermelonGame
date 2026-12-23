@@ -95,19 +95,32 @@ final class GameRenderer {
 
     /**
      * 용기 아래에 과일 족보(체리 → 수박 진화 순서)를 한 줄로 그린다.
-     * 과일은 오른쪽으로 갈수록 조금씩 커지고, 과일 사이에 작은 화살표를 둔다.
+     * 과일은 오른쪽으로 갈수록 조금씩 커진다. 과일 가장자리 사이의 간격은 모두 같고,
+     * 그 간격 가운데에 작은 화살표를 둔다.
      */
     private void drawFruitChart(Canvas canvas) {
-        float firstX = LOGICAL_WIDTH / 2f - CHART_SLOT_WIDTH * (FRUIT_LEVEL_COUNT - 1) / 2f;
+        // 과일 지름의 합을 먼저 구해서, 전체 폭에서 남는 만큼을 간격에 똑같이 나눈다.
+        float diameterSum = 0f;
         for (int level = 1; level <= FRUIT_LEVEL_COUNT; level++) {
-            float x = firstX + (level - 1) * CHART_SLOT_WIDTH;
-            float t = (level - 1) / (float) (FRUIT_LEVEL_COUNT - 1); // 체리 0 → 수박 1
-            float diameter = CHART_MIN_DIAMETER + (CHART_MAX_DIAMETER - CHART_MIN_DIAMETER) * t;
-            drawFruit(canvas, level, x, CHART_CENTER_Y, diameter / 2f, 0f);
+            diameterSum += chartDiameter(level);
+        }
+        float gap = (CHART_WIDTH - diameterSum) / (FRUIT_LEVEL_COUNT - 1);
+
+        float left = (LOGICAL_WIDTH - CHART_WIDTH) / 2f; // 다음 과일의 왼쪽 끝
+        for (int level = 1; level <= FRUIT_LEVEL_COUNT; level++) {
+            float diameter = chartDiameter(level);
+            drawFruit(canvas, level, left + diameter / 2f, CHART_CENTER_Y, diameter / 2f, 0f);
+            left += diameter + gap;
             if (level < FRUIT_LEVEL_COUNT) {
-                drawChartArrow(canvas, x + CHART_SLOT_WIDTH / 2f, CHART_CENTER_Y);
+                drawChartArrow(canvas, left - gap / 2f, CHART_CENTER_Y);
             }
         }
+    }
+
+    /** 족보에서 level 과일의 지름. 체리(가장 작게)에서 수박(가장 크게)까지 고르게 커진다. */
+    private static float chartDiameter(int level) {
+        float t = (level - 1) / (float) (FRUIT_LEVEL_COUNT - 1); // 체리 0 → 수박 1
+        return CHART_MIN_DIAMETER + (CHART_MAX_DIAMETER - CHART_MIN_DIAMETER) * t;
     }
 
     /** (x, y)를 중심으로 오른쪽을 가리키는 작은 삼각형. */

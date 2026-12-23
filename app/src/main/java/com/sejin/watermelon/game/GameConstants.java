@@ -129,8 +129,11 @@ public final class GameConstants {
 
     /** 족보 줄의 세로 중심. 용기 바닥(벽 포함 1520)과 화면 아래(1700) 사이 가운데. */
     public static final float CHART_CENTER_Y = 1610f;
-    /** 과일 하나가 차지하는 가로 폭. 11개가 화면 폭 900에 들어가게 한다. */
-    public static final float CHART_SLOT_WIDTH = 78f;
+    /**
+     * 족보 전체의 가로 폭 (왼쪽 체리의 왼쪽 끝부터 오른쪽 수박의 오른쪽 끝까지). 화면 가운데에 놓는다.
+     * 과일 크기가 달라도 과일 가장자리 사이의 간격이 모두 같도록, 남는 폭을 10칸의 간격에 똑같이 나눈다.
+     */
+    public static final float CHART_WIDTH = 840f;
     /** 족보의 과일 지름. 체리(가장 작게)에서 수박(가장 크게)까지 점점 커진다. */
     public static final float CHART_MIN_DIAMETER = 44f;
     public static final float CHART_MAX_DIAMETER = 70f;
