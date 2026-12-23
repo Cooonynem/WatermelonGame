@@ -50,6 +50,8 @@ public final class GameConstants {
     /** 게임 오버 카운트다운 숫자 (용기 위쪽 가운데, 제한선 아래). y는 글자 기준선. */
     public static final float COUNTDOWN_Y = 600f;
     public static final float COUNTDOWN_TEXT_SIZE = 220f;
+    /** 카운트다운 숫자의 흰 테두리 두께. */
+    public static final float COUNTDOWN_OUTLINE_WIDTH = 16f;
     /** 카운트다운 중 제한선이 깜빡이는 간격(초). */
     public static final float COUNTDOWN_BLINK_SECONDS = 0.25f;
 
@@ -244,8 +246,9 @@ public final class GameConstants {
     public static final int COLOR_LIMIT_LINE = 0xFFE5533D;
     /** 과일 족보의 화살표. */
     public static final int COLOR_CHART_ARROW = 0xFF8D6E4A;
-    /** 카운트다운 숫자. 뒤의 과일이 보이도록 조금 투명하게 한다. */
-    public static final int COLOR_COUNTDOWN = 0xCCE5533D;
+    /** 카운트다운 숫자. 빨간 과일 위에서도 보이도록 불투명한 빨강에 흰 테두리를 두른다. */
+    public static final int COLOR_COUNTDOWN = 0xFFE5533D;
+    public static final int COLOR_COUNTDOWN_OUTLINE = 0xFFFFFFFF;
     /** 카운트다운 중 깜빡일 때 제한선의 다른 색. */
     public static final int COLOR_LIMIT_LINE_BLINK = 0xFFFFD0C8;
     public static final int COLOR_HUD_TEXT = 0xFF5A3E2B;

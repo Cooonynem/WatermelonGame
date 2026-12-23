@@ -185,10 +185,20 @@ final class GameRenderer {
 
     /** 게임 오버까지 남은 시간을 3, 2, 1로 보여준다 (남은 초를 올림). */
     private void drawCountdown(Canvas canvas, float countdown) {
+        String text = String.valueOf((int) Math.ceil(countdown)); // Game.countdownSecond()와 같은 계산
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextSize(COUNTDOWN_TEXT_SIZE);
+
+        // 흰 테두리를 먼저 굵게 그리고 그 위에 빨간 숫자를 그린다. 빨간 과일 위에서도 숫자 모양이 보인다.
+        textPaint.setStyle(Paint.Style.STROKE);
+        textPaint.setStrokeWidth(COUNTDOWN_OUTLINE_WIDTH);
+        textPaint.setStrokeJoin(Paint.Join.ROUND);
+        textPaint.setColor(COLOR_COUNTDOWN_OUTLINE);
+        canvas.drawText(text, LOGICAL_WIDTH / 2f, COUNTDOWN_Y, textPaint);
+
+        textPaint.setStyle(Paint.Style.FILL);
         textPaint.setColor(COLOR_COUNTDOWN);
-        canvas.drawText(String.valueOf((int) Math.ceil(countdown)), LOGICAL_WIDTH / 2f, COUNTDOWN_Y, textPaint); // Game.countdownSecond()와 같은 계산
+        canvas.drawText(text, LOGICAL_WIDTH / 2f, COUNTDOWN_Y, textPaint);
         textPaint.setColor(COLOR_HUD_TEXT);
     }
 
